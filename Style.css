@@ -187,3 +187,612 @@ body {
         background-color: #2B2B2B;
     }
 }
+
+/* =========================================================
+   HALAMAN BERANDA / DASHBOARD FINMATE
+   ========================================================= */
+.app-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar Kiri */
+.sidebar {
+    width: 280px;
+    background-color: #067695;
+    color: #F2FBFF;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 18px;
+    flex-shrink: 0;
+    transition: transform 0.25s ease;
+    z-index: 100;
+}
+
+.sidebar-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.sidebar-logo {
+    width: 145px;
+    height: auto;
+    object-fit: contain;
+    margin-bottom: -8px;
+}
+
+.sidebar-title {
+    font-family: 'Jaldi', sans-serif;
+    font-size: 2.35rem;
+    line-height: 1.1;
+    color: #F2FBFF;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    color: #FFFFFF;
+    text-decoration: none;
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.45rem;
+    transition: background-color 0.2s ease;
+}
+
+.nav-item svg {
+    flex-shrink: 0;
+}
+
+.nav-item:hover {
+    background-color: rgba(234, 248, 252, 0.14);
+}
+
+.nav-item.active {
+    background-color: rgba(234, 248, 252, 0.2);
+    color: #EAF8FC;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding-top: 18px;
+}
+
+.logout-btn {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background-color: rgba(234, 248, 252, 0.16);
+    color: #EAF8FC;
+    text-decoration: none;
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.3rem;
+    transition: background-color 0.2s ease;
+}
+
+.logout-btn:hover {
+    background-color: rgba(234, 248, 252, 0.28);
+}
+
+/* Konten Utama Beranda */
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 24px 28px 36px;
+}
+
+.topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.menu-toggle {
+    display: none;
+    background-color: #067695;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    width: 42px;
+    height: 42px;
+    font-size: 1.35rem;
+    cursor: pointer;
+}
+
+.greeting {
+    font-family: 'Jaldi', sans-serif;
+    font-size: clamp(1.75rem, 3vw, 2.35rem);
+    font-weight: 400;
+    color: #27272A;
+}
+
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.notif-btn {
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 8px;
+    background-color: #E9FAFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.notif-btn:hover {
+    background-color: #D7F4FC;
+}
+
+.add-tx-btn {
+    height: 48px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 8px;
+    background-color: #0D9488;
+    color: #F4F4F5;
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.35rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.add-tx-btn:hover {
+    background-color: #0F766E;
+}
+
+/* 4 Kartu Ringkasan Keuangan */
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background-color: #ECFEFF;
+    border-radius: 10px;
+    padding: 12px 16px 16px;
+    box-shadow: 0 4px 14px rgba(0, 78, 100, 0.08);
+}
+
+.stat-label {
+    display: block;
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.35rem;
+    color: #000000;
+    margin-bottom: 6px;
+}
+
+.stat-value {
+    font-family: 'Jaldi', sans-serif;
+    font-size: clamp(1.45rem, 2.2vw, 1.95rem);
+    line-height: 1.2;
+}
+
+.text-dark {
+    color: #27272A;
+}
+
+.text-income {
+    color: #16A34A;
+}
+
+.text-expense {
+    color: #DC2626;
+}
+
+/* Grid Utama Widget */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: stretch;
+}
+
+.dashboard-left,
+.dashboard-right {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.panel-card {
+    background-color: #ECFEFF;
+    border-radius: 10px;
+    padding: 20px 22px;
+    box-shadow: 0 4px 14px rgba(0, 78, 100, 0.08);
+}
+
+.panel-chart {
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+}
+
+.panel-grow {
+    flex: 1;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+}
+
+.panel-title {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 400;
+    color: #000000;
+    margin-bottom: 14px;
+}
+
+.bottom-widgets {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.bottom-widgets .panel-card {
+    min-height: 270px;
+    display: flex;
+    flex-direction: column;
+}
+
+.placeholder-box {
+    flex: 1;
+    border: 1px dashed rgba(6, 118, 149, 0.35);
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #4B5563;
+    font-size: 0.95rem;
+}
+
+.cashflow-legend {
+    display: flex;
+    justify-content: flex-end;
+    gap: 18px;
+    margin: -4px 0 8px;
+    font-size: 0.85rem;
+}
+
+.cashflow-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+}
+
+.income-dot,
+.income-bar {
+    background-color: #0D9488;
+}
+
+.expense-dot,
+.expense-bar {
+    background-color: #172C4B;
+}
+
+.cashflow-chart {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 6px;
+    height: 220px;
+    padding: 12px 4px 0;
+    border-bottom: 1px solid #D1D5DB;
+    background: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 24%,
+        rgba(107, 114, 128, 0.14) 25%,
+        transparent 25.5%
+    );
+}
+
+.chart-month {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.chart-bars {
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 3px;
+    min-height: 0;
+}
+
+.chart-bar {
+    width: min(12px, 42%);
+    min-height: 0;
+    border-radius: 4px 4px 0 0;
+}
+
+.chart-month-label {
+    color: #4B5563;
+    font-size: 0.72rem;
+    text-align: center;
+}
+
+.chart-caption {
+    margin-top: 8px;
+    color: #6B7280;
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+.progress-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.progress-item-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 7px;
+    color: #1F2937;
+    font-size: 0.84rem;
+}
+
+.progress-item-heading span:last-child {
+    color: #4B5563;
+    text-align: right;
+}
+
+.progress-track {
+    height: 8px;
+    overflow: hidden;
+    border-radius: 999px;
+    background-color: #D1D5DB;
+}
+
+.progress-fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background-color: #0D9488;
+}
+
+.progress-fill.progress-over {
+    background-color: #DC2626;
+}
+
+.dashboard-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.bill-row,
+.transaction-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 12px 0;
+    border-bottom: 1px solid #E5E7EB;
+}
+
+.bill-row:first-child,
+.transaction-row:first-child {
+    padding-top: 2px;
+}
+
+.bill-row:last-child,
+.transaction-row:last-child {
+    border-bottom: 0;
+}
+
+.list-icon {
+    display: inline-flex;
+    flex: 0 0 38px;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.bill-icon {
+    background-color: #E8EEF6;
+    color: #172C4B;
+}
+
+.income-icon {
+    background-color: #D8F3EC;
+    color: #0D806E;
+}
+
+.expense-icon {
+    background-color: #FCE5DF;
+    color: #C2412D;
+}
+
+.list-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+}
+
+.list-main strong {
+    overflow: hidden;
+    color: #1F2937;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.list-main small {
+    color: #6B7280;
+    font-size: 0.78rem;
+}
+
+.status-pill {
+    flex-shrink: 0;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background-color: #FCE3CF;
+    color: #854D0E;
+    font-size: 0.73rem;
+}
+
+.transaction-amount {
+    flex-shrink: 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-align: right;
+}
+
+.amount-income {
+    color: #0D806E;
+}
+
+.amount-expense {
+    color: #C2412D;
+}
+
+.widget-empty {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 100px;
+    color: #6B7280;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.sidebar-overlay {
+    display: none;
+}
+
+/* Responsif Tablet & HP */
+@media (max-width: 1100px) {
+    .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 850px) {
+    .menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .sidebar-overlay.active {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.45);
+        z-index: 90;
+    }
+
+    .main-content {
+        padding: 18px 16px 28px;
+    }
+
+    .bottom-widgets {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 520px) {
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .panel-card {
+        padding: 16px;
+    }
+
+    .cashflow-chart {
+        gap: 3px;
+        height: 180px;
+    }
+
+    .chart-month-label {
+        font-size: 0.65rem;
+    }
+
+    .bill-row,
+    .transaction-row {
+        gap: 7px;
+    }
+
+    .list-icon {
+        flex-basis: 32px;
+        width: 32px;
+        height: 32px;
+    }
+
+    .transaction-amount {
+        font-size: 0.72rem;
+    }
+}

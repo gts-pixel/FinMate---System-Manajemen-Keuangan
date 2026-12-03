@@ -24,12 +24,12 @@
             <div class="auth-providers">
                 <h2 class="providers-heading">Using social networking accounts</h2>
 
-                <button type="button" class="provider-btn">
+                <a href="google_login.php" class="provider-btn" style="text-decoration: none;">
                     <img src="img/Google-Logo.jpg" alt="Google" class="provider-icon">
                     <span>Sign in with Google</span>
-                </button>
+                </a>
 
-                <button type="button" class="provider-btn">
+                <button type="button" id="guestBtn" class="provider-btn">
                     <img src="img/Guest-Icon.jpg" alt="Guest" class="provider-icon">
                     <span>Sign in as Guest</span>
                 </button>
@@ -39,20 +39,22 @@
             <div class="divider" aria-hidden="true"></div>
 
             <!-- Kolom Kanan: Form Email & Password -->
-            <form class="login-form" action="#" method="POST">
+            <form class="login-form" id="loginForm" action="proses_login.php" method="POST">
+                <div id="loginAlert" style="display: none; color: #8b0000; background: rgba(255, 255, 255, 0.85); padding: 10px 14px; border-radius: 12px; margin-bottom: 14px; font-size: 0.95rem;"></div>
+
                 <div class="input-group">
-                    <input type="email" class="form-input" placeholder="Email" required>
+                    <input type="email" name="email" id="emailInput" class="form-input" placeholder="Email" required>
                 </div>
 
                 <div class="input-group">
-                    <input type="password" class="form-input" placeholder="Password" required>
+                    <input type="password" name="password" id="passwordInput" class="form-input" placeholder="Password" required>
                 </div>
 
                 <div class="form-meta">
-                    <a href="#" class="forgot-link">Forgot Password</a>
+                    <a href="forgot-password.php" class="forgot-link">Forgot Password</a>
                 </div>
 
-                <button type="submit" class="submit-btn">Login</button>
+                <button type="submit" id="submitBtn" class="submit-btn">Login</button>
             </form>
         </section>
     </main>
@@ -62,9 +64,8 @@
         const submitBtn = document.getElementById('submitBtn');
         const alertBox = document.getElementById('loginAlert');
 
-        function showAlert(message, type) {
+        function showError(message) {
             alertBox.textContent = message;
-            alertBox.className = `alert ${type}`;
             alertBox.style.display = 'block';
         }
 
@@ -82,12 +83,12 @@
             submitBtn.textContent = 'Logging in...';
 
             try {
-                const response = await fetch('login.php', {
+                const response = await fetch(loginForm.action, {
                     method: 'POST',
                     body: formData
                 });
 
-                const result = await response.json();
+                const data = await response.json();
 
                 if (data.success && data.redirect) {
                     window.location.href = data.redirect;

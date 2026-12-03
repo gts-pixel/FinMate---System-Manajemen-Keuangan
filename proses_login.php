@@ -23,19 +23,19 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 }
 
 try {
-    $stmt = $pdo->prepare('SELECT id, name, email, password, role FROM users WHERE email = :email LIMIT 1');
+    $stmt = $pdo->prepare('SELECT id_user AS id, nama AS name, email, password_hash AS password FROM `user` WHERE email = :email LIMIT 1');
     $stmt->execute(['email' => $email]);
     $user = $stmt->fetch();
 
-    if ($user && password_verify($password, $user['password'])) {
+    if ($user && is_string($user['password']) && password_verify($password, $user['password'])) {
         session_regenerate_id(true);
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['user_name'] = $user['name'];
-        $_SESSION['user_role'] = $user['role'];
+        $_SESSION['user_role'] = 'user';
 
         echo json_encode([
             'success' => true,
-            'redirect' => 'dashboard.php'
+            'redirect' => 'beranda.php'
         ]);
         exit;
     }
