@@ -2,7 +2,7 @@
 session_start();
 
 if (empty($_SESSION['user_id'])) {
-    header('Location: LoginPage.html');
+    header('Location: pages/LoginPage.html');
     exit;
 }
 
@@ -133,7 +133,7 @@ $balance = $totalIncome - $totalExpense;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Beranda - FinMate</title>
-    <link rel="stylesheet" href="Style.css">
+    <link rel="stylesheet" href="assets/css/Style.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Jaldi:wght@400;700&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -144,7 +144,7 @@ $balance = $totalIncome - $totalExpense;
         <!-- Sidebar Kiri -->
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-brand">
-                <img src="img/Untitled_Design__6_-removebg-preview.png" alt="FinMate Logo" class="sidebar-logo">
+                <img src="assets/img/Untitled_Design__6_-removebg-preview.png" alt="FinMate Logo" class="sidebar-logo">
                 <span class="sidebar-title">FinMate</span>
             </div>
 
@@ -209,7 +209,7 @@ $balance = $totalIncome - $totalExpense;
             </nav>
 
             <div class="sidebar-footer">
-                <a href="logout.php" class="logout-btn">Keluar</a>
+                <a href="auth/logout.php" class="logout-btn">Keluar</a>
             </div>
         </aside>
 

@@ -1,7 +1,9 @@
 <?php
 session_start();
-require_once __DIR__ . '/config/db.php';
-$config = require __DIR__ . '/config/google.php';
+require_once __DIR__ . '/../config/db.php';
+$config = require __DIR__ . '/../config/google.php';
+require_once __DIR__ . '/google_oauth_helpers.php';
+$config['redirect_uri'] = googleRedirectUri();
 
 function googleHttpRequest($url, $method, array $headers = [], $body = null)
 {
@@ -155,5 +157,5 @@ $_SESSION['user_id']   = $userId;
 $_SESSION['user_name'] = $userName;
 $_SESSION['user_role'] = 'user';
 
-header('Location: beranda.php');
+header('Location: ../beranda.php');
 exit;

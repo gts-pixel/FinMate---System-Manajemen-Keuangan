@@ -1,6 +1,9 @@
 <?php
 session_start();
-$config = require __DIR__ . '/config/google.php';
+$config = require __DIR__ . '/../config/google.php';
+require_once __DIR__ . '/google_oauth_helpers.php';
+
+$config['redirect_uri'] = googleRedirectUri();
 
 // state acak keamanan untuk mencegah CSRF
 $state = bin2hex(random_bytes(16));

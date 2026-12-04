@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - FinMate</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../assets/css/Style.css">
     <link href="https://fonts.googleapis.com/css2?family=Jaldi:wght@400;700&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -14,7 +14,7 @@
     <main class="page-wrapper">
         <!-- Logo & Judul -->
         <header class="brand-header">
-            <img src="img/Untitled_Design__6_-removebg-preview.png" alt="FinMate Logo" class="brand-logo">
+            <img src="../assets/img/Untitled_Design__6_-removebg-preview.png" alt="FinMate Logo" class="brand-logo">
             <h1 class="brand-title">FinMate</h1>
         </header>
 
@@ -24,13 +24,13 @@
             <div class="auth-providers">
                 <h2 class="providers-heading">Using social networking accounts</h2>
 
-                <a href="google_login.php" class="provider-btn" style="text-decoration: none;">
-                    <img src="img/Google-Logo.jpg" alt="Google" class="provider-icon">
+                <a href="../auth/google_login.php" class="provider-btn" style="text-decoration: none;">
+                    <img src="../assets/img/Google-Logo.jpg" alt="Google" class="provider-icon">
                     <span>Sign in with Google</span>
                 </a>
 
                 <button type="button" id="guestBtn" class="provider-btn">
-                    <img src="img/Guest-Icon.jpg" alt="Guest" class="provider-icon">
+                    <img src="../assets/img/Guest-icon.jpg" alt="Guest" class="provider-icon">
                     <span>Sign in as Guest</span>
                 </button>
             </div>
@@ -39,7 +39,7 @@
             <div class="divider" aria-hidden="true"></div>
 
             <!-- Kolom Kanan: Form Email & Password -->
-            <form class="login-form" id="loginForm" action="proses_login.php" method="POST">
+            <form class="login-form" id="loginForm" action="../auth/proses_login.php" method="POST">
                 <div id="loginAlert" style="display: none; color: #8b0000; background: rgba(255, 255, 255, 0.85); padding: 10px 14px; border-radius: 12px; margin-bottom: 14px; font-size: 0.95rem;"></div>
 
                 <div class="input-group">

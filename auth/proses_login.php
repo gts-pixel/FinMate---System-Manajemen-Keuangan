@@ -1,7 +1,7 @@
 <?php
 session_start();
 header('Content-Type: application/json; charset=utf-8');
-require_once __DIR__ . '/config/db.php';
+require_once __DIR__ . '/../config/db.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
@@ -35,7 +35,7 @@ try {
 
         echo json_encode([
             'success' => true,
-            'redirect' => 'beranda.php'
+            'redirect' => '../beranda.php'
         ]);
         exit;
     }
