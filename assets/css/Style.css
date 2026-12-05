@@ -796,3 +796,223 @@ body {
         font-size: 0.72rem;
     }
 }
+
+/* =========================================================
+   HALAMAN PENGATURAN APLIKASI
+   ========================================================= */
+.settings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    align-items: start;
+}
+
+.settings-col {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.settings-card {
+    background-color: #ECFEFF;
+    border-radius: 10px;
+    padding: 24px 28px;
+    box-shadow: 0 4px 14px rgba(0, 78, 100, 0.08);
+}
+
+.settings-heading {
+    font-family: 'Jaldi', sans-serif;
+    font-size: 2rem;
+    font-weight: 400;
+    color: #000000;
+    margin-bottom: 6px;
+}
+
+.settings-heading-inter {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.55rem;
+    font-weight: 400;
+    color: #000000;
+    margin-bottom: 12px;
+}
+
+.settings-desc {
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.2rem;
+    color: #1E1E1E;
+    margin-bottom: 16px;
+}
+
+.settings-textarea {
+    width: 100%;
+    min-height: 105px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #A3A3A3;
+    background-color: #ECFEFF;
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.2rem;
+    color: #1E1E1E;
+    resize: vertical;
+    margin-bottom: 16px;
+}
+
+.settings-textarea::placeholder {
+    color: rgba(0, 0, 0, 0.55);
+}
+
+.settings-textarea:focus {
+    outline: 2px solid #067695;
+    background-color: #FFFFFF;
+}
+
+.settings-btn {
+    width: 100%;
+    max-width: 320px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    background-color: #0E7490;
+    color: #FFFFFF;
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.25rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.settings-btn:hover {
+    background-color: #067695;
+}
+
+/* Rating Bintang Interaktif */
+.star-rating {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 16px;
+}
+
+.star-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+}
+
+.star-btn:hover {
+    transform: scale(1.1);
+}
+
+.star-btn svg path {
+    fill: transparent;
+    transition: fill 0.15s ease;
+}
+
+.star-btn.active svg path {
+    fill: #FACC15;
+}
+
+/* Info Aplikasi */
+.app-info-name {
+    font-family: 'Jaldi', sans-serif;
+    font-size: 2rem;
+    color: #27272A;
+    margin-bottom: 4px;
+}
+
+.app-info-text {
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.35rem;
+    color: #000000;
+    line-height: 1.4;
+}
+
+/* Pilihan Tema Terang / Gelap */
+.theme-options {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 12px;
+}
+
+.theme-option {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    border-radius: 20px;
+    border: 2px solid transparent;
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.65rem;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.2s ease;
+}
+
+.theme-option-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.theme-light-btn {
+    background-color: #BAE6FD;
+    color: #000000;
+}
+
+.theme-dark-btn {
+    background-color: #404040;
+    color: #ECFEFF;
+}
+
+.theme-option.selected {
+    border-color: #067695;
+}
+
+/* Mode Gelap (Dark Theme) */
+body.dark-mode {
+    background-color: #0F172A;
+    color: #F1F5F9;
+}
+
+body.dark-mode .greeting {
+    color: #F1F5F9;
+}
+
+body.dark-mode .settings-card,
+body.dark-mode .stat-card,
+body.dark-mode .panel-card {
+    background-color: #1E293B;
+    color: #F1F5F9;
+}
+
+body.dark-mode .settings-heading,
+body.dark-mode .settings-heading-inter,
+body.dark-mode .settings-desc,
+body.dark-mode .app-info-name,
+body.dark-mode .app-info-text,
+body.dark-mode .stat-label,
+body.dark-mode .panel-title {
+    color: #F1F5F9;
+}
+
+body.dark-mode .settings-textarea {
+    background-color: #0F172A;
+    color: #F1F5F9;
+    border-color: #475569;
+}
+
+body.dark-mode .settings-textarea::placeholder {
+    color: #94A3B8;
+}
+
+body.dark-mode .star-btn svg path {
+    stroke: #F1F5F9;
+}
+
+@media (max-width: 960px) {
+    .settings-grid {
+        grid-template-columns: 1fr;
+    }
+}
