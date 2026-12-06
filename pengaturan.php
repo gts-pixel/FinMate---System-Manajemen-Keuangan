@@ -200,63 +200,6 @@ if (empty($_SESSION['user_id'])) {
         </main>
     </div>
 
-    <script>
-        // Toggle Sidebar Mobile
-        const sidebar = document.getElementById('sidebar');
-        const overlay = document.getElementById('sidebarOverlay');
-        const menuToggle = document.getElementById('menuToggle');
-
-        function toggleSidebar() {
-            sidebar.classList.toggle('open');
-            overlay.classList.toggle('active');
-        }
-        menuToggle.addEventListener('click', toggleSidebar);
-        overlay.addEventListener('click', toggleSidebar);
-
-        // Interaksi Rating Bintang
-        const starBtns = document.querySelectorAll('.star-btn');
-        const ratingInput = document.getElementById('ratingInput');
-
-        starBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                const val = Number(btn.dataset.value);
-                ratingInput.value = val;
-                starBtns.forEach(s => {
-                    s.classList.toggle('active', Number(s.dataset.value) <= val);
-                });
-            });
-        });
-
-        // Pengalih Tema Terang / Gelap
-        const lightThemeBtn = document.getElementById('lightThemeBtn');
-        const darkThemeBtn = document.getElementById('darkThemeBtn');
-
-        function applyTheme(theme) {
-            const isDark = theme === 'dark';
-            document.body.classList.toggle('dark-mode', isDark);
-            lightThemeBtn.classList.toggle('selected', !isDark);
-            darkThemeBtn.classList.toggle('selected', isDark);
-            localStorage.setItem('finmate_theme', theme);
-        }
-
-        lightThemeBtn.addEventListener('click', () => applyTheme('light'));
-        darkThemeBtn.addEventListener('click', () => applyTheme('dark'));
-        applyTheme(localStorage.getItem('finmate_theme') || 'light');
-
-        // Notifikasi sementara saat kirim laporan / feedback
-        document.getElementById('reportForm').addEventListener('submit', e => {
-            e.preventDefault();
-            alert('Terima kasih! Laporan bug Anda telah dicatat.');
-            e.target.reset();
-        });
-
-        document.getElementById('feedbackForm').addEventListener('submit', e => {
-            e.preventDefault();
-            alert('Terima kasih atas masukan dan penilaian Anda!');
-            e.target.reset();
-            ratingInput.value = 0;
-            starBtns.forEach(s => s.classList.remove('active'));
-        });
-    </script>
+    <script src="assets/js/script.js"></script>
 </body>
 </html>
