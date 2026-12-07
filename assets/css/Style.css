@@ -1016,3 +1016,328 @@ body.dark-mode .star-btn svg path {
         grid-template-columns: 1fr;
     }
 }
+
+/* =========================================================
+   HALAMAN CATAT TRANSAKSI DARI TEKS NOTIFIKASI
+   ========================================================= */
+.notif-parser-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    align-items: start;
+}
+
+.parser-card {
+    background-color: #ECFEFF;
+    border-radius: 10px;
+    padding: 24px 28px;
+    box-shadow: 0 4px 14px rgba(0, 78, 100, 0.08);
+    min-height: 460px;
+    display: flex;
+    flex-direction: column;
+}
+
+.parser-title {
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.85rem;
+    font-weight: 400;
+    color: #000000;
+    margin-bottom: 12px;
+}
+
+.parser-desc {
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.15rem;
+    color: #27272A;
+    margin-bottom: 14px;
+}
+
+.parser-textarea {
+    width: 100%;
+    min-height: 150px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #A3A3A3;
+    background-color: #ECFEFF;
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.15rem;
+    color: #1E1E1E;
+    resize: vertical;
+    margin-bottom: 16px;
+}
+
+.parser-textarea:focus {
+    outline: 2px solid #067695;
+    background-color: #FFFFFF;
+}
+
+.parser-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: auto;
+}
+
+.parser-btn-primary {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 10px;
+    background-color: #067695;
+    color: #FFFFFF;
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.25rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.parser-btn-primary:hover {
+    background-color: #055f78;
+}
+
+.parser-btn-secondary {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 10px;
+    background-color: #0D9488;
+    color: #FFFFFF;
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.25rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.parser-btn-secondary:hover {
+    background-color: #0F766E;
+}
+
+.parsed-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.parsed-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.parsed-field label {
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.15rem;
+    color: #1E1E1E;
+}
+
+.parsed-field input,
+.parsed-field select {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid #A3A3A3;
+    background-color: #FFFFFF;
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    color: #1E1E1E;
+}
+
+.parsed-field input:focus,
+.parsed-field select:focus {
+    outline: 2px solid #067695;
+}
+
+body.dark-mode .parser-card {
+    background-color: #1E293B;
+    color: #F1F5F9;
+}
+
+body.dark-mode .parser-title,
+body.dark-mode .parser-desc,
+body.dark-mode .parsed-field label {
+    color: #F1F5F9;
+}
+
+body.dark-mode .parser-textarea,
+body.dark-mode .parsed-field input,
+body.dark-mode .parsed-field select {
+    background-color: #0F172A;
+    color: #F1F5F9;
+    border-color: #475569;
+}
+
+@media (max-width: 960px) {
+    .notif-parser-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .parser-card {
+        min-height: auto;
+    }
+}
+
+/* =========================================================
+   HALAMAN TUJUAN MENABUNG
+   ========================================================= */
+.savings-form-card {
+    background-color: #ECFEFF;
+    border-radius: 10px;
+    padding: 22px 26px;
+    box-shadow: 0 4px 14px rgba(0, 78, 100, 0.08);
+    margin-bottom: 22px;
+}
+
+.savings-form-title {
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.85rem;
+    font-weight: 400;
+    color: #000000;
+    margin-bottom: 14px;
+}
+
+.savings-form-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    align-items: end;
+}
+
+.savings-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.savings-field label {
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.25rem;
+    color: #1E1E1E;
+}
+
+.savings-field input {
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid #A3A3A3;
+    background-color: #ECFEFF;
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.15rem;
+    color: #1E1E1E;
+}
+
+.savings-field input::placeholder {
+    color: rgba(0, 0, 0, 0.55);
+}
+
+.savings-field input:focus {
+    outline: 2px solid #067695;
+    background-color: #FFFFFF;
+}
+
+.savings-submit-btn {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 10px;
+    background-color: #0D9488;
+    color: #FFFFFF;
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.25rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.savings-submit-btn:hover {
+    background-color: #0F766E;
+}
+
+.savings-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.saving-goal-card {
+    background-color: #ECFEFF;
+    border-radius: 10px;
+    padding: 20px 22px;
+    box-shadow: 0 4px 14px rgba(0, 78, 100, 0.08);
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.saving-goal-name {
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.65rem;
+    color: #1E1E1E;
+    margin-bottom: 4px;
+}
+
+.saving-goal-meta {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    color: #4B5563;
+}
+
+.saving-goal-amounts {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.2rem;
+    color: #1E1E1E;
+    margin-bottom: 6px;
+}
+
+.saving-progress-track {
+    width: 100%;
+    height: 10px;
+    background-color: rgba(6, 118, 149, 0.16);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.saving-progress-fill {
+    display: block;
+    height: 100%;
+    background-color: #067695;
+    border-radius: 999px;
+}
+
+body.dark-mode .savings-form-card,
+body.dark-mode .saving-goal-card {
+    background-color: #1E293B;
+    color: #F1F5F9;
+}
+
+body.dark-mode .savings-form-title,
+body.dark-mode .savings-field label,
+body.dark-mode .saving-goal-name,
+body.dark-mode .saving-goal-amounts {
+    color: #F1F5F9;
+}
+
+body.dark-mode .saving-goal-meta {
+    color: #94A3B8;
+}
+
+body.dark-mode .savings-field input {
+    background-color: #0F172A;
+    color: #F1F5F9;
+    border-color: #475569;
+}
+
+@media (max-width: 1100px) {
+    .savings-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .savings-cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .savings-form-grid,
+    .savings-cards-grid {
+        grid-template-columns: 1fr;
+    }
+}
