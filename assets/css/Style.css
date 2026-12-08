@@ -1341,3 +1341,750 @@ body.dark-mode .savings-field input {
         grid-template-columns: 1fr;
     }
 }
+
+/* =========================================================
+   HALAMAN LAPORAN & GRAFIK BULANAN
+   ========================================================= */
+.month-picker-form {
+    display: inline-flex;
+    align-items: center;
+}
+
+.month-select {
+    height: 48px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 10px;
+    background-color: #14B8A6;
+    color: #F4F4F5;
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.month-select:hover {
+    background-color: #0D9488;
+}
+
+.report-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.report-stat-card {
+    background-color: #ECFEFF;
+    border-radius: 16px;
+    padding: 18px 22px;
+    box-shadow: 0 4px 14px rgba(0, 78, 100, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.report-stat-title {
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.45rem;
+    color: #000000;
+}
+
+.report-stat-amount {
+    font-family: 'Jaldi', sans-serif;
+    font-size: clamp(1.7rem, 2.5vw, 2.2rem);
+    color: #27272A;
+    line-height: 1.2;
+}
+
+.report-stat-note {
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.2rem;
+}
+
+.note-positive {
+    color: #16A34A;
+}
+
+.note-negative {
+    color: #DC2626;
+}
+
+.report-charts-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+    gap: 22px;
+    align-items: stretch;
+}
+
+.report-chart-card {
+    background-color: #ECFEFF;
+    border-radius: 16px;
+    padding: 22px 26px;
+    box-shadow: 0 4px 14px rgba(0, 78, 100, 0.08);
+    min-height: 430px;
+    display: flex;
+    flex-direction: column;
+}
+
+.report-card-heading {
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.75rem;
+    font-weight: 400;
+    color: #000000;
+    margin-bottom: 14px;
+}
+
+/* Grafik Batang Harian / Mingguan */
+.monthly-trend-bars {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    align-items: end;
+    padding: 20px 8px 8px;
+    border-bottom: 1px solid rgba(6, 118, 149, 0.25);
+}
+
+.trend-week-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.trend-pair {
+    width: 100%;
+    height: 240px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 8px;
+}
+
+.trend-bar {
+    width: 24px;
+    border-radius: 6px 6px 0 0;
+    transition: height 0.3s ease;
+}
+
+.trend-bar.income {
+    background-color: #0D9488;
+}
+
+.trend-bar.expense {
+    background-color: #F43F5E;
+}
+
+.trend-label {
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.15rem;
+    color: #27272A;
+}
+
+/* Donut Chart Kategori */
+.category-donut-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+}
+
+.category-donut {
+    width: 185px;
+    height: 185px;
+    border-radius: 50%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.category-donut::after {
+    content: "";
+    width: 105px;
+    height: 105px;
+    border-radius: 50%;
+    background-color: #ECFEFF;
+}
+
+.category-legend-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.category-legend-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.15rem;
+    color: #1E1E1E;
+}
+
+.category-legend-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.category-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+body.dark-mode .report-stat-card,
+body.dark-mode .report-chart-card {
+    background-color: #1E293B;
+    color: #F1F5F9;
+}
+
+body.dark-mode .report-stat-title,
+body.dark-mode .report-stat-amount,
+body.dark-mode .report-card-heading,
+body.dark-mode .trend-label,
+body.dark-mode .category-legend-item {
+    color: #F1F5F9;
+}
+
+body.dark-mode .category-donut::after {
+    background-color: #1E293B;
+}
+
+@media (max-width: 1050px) {
+    .report-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .report-charts-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================================
+   HALAMAN BUDGET PER KATEGORI
+   ========================================================= */
+.budget-header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.budget-subtitle {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.98rem;
+    color: #3F3F46;
+    margin-top: 2px;
+}
+
+.budget-month-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.budget-month-box label {
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.25rem;
+    color: #27272A;
+}
+
+.budget-month-input {
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid #94A3B8;
+    background-color: #ECFEFF;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    color: #1E1E1E;
+    cursor: pointer;
+}
+
+.budget-card {
+    background-color: #ECFEFF;
+    border-radius: 14px;
+    padding: 22px 26px;
+    box-shadow: 0 4px 14px rgba(0, 78, 100, 0.08);
+    margin-bottom: 22px;
+}
+
+.budget-card-title {
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.65rem;
+    font-weight: 400;
+    color: #1E1E1E;
+    margin-bottom: 14px;
+}
+
+.budget-form-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1.3fr 1fr;
+    gap: 16px;
+    align-items: end;
+}
+
+.budget-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.budget-field label {
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.2rem;
+    color: #1E1E1E;
+}
+
+.budget-field select,
+.budget-field input {
+    height: 46px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid #A3A3A3;
+    background-color: #FFFFFF;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    color: #1E1E1E;
+}
+
+.budget-field select:focus,
+.budget-field input:focus {
+    outline: 2px solid #067695;
+}
+
+.budget-save-btn {
+    height: 46px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 10px;
+    background-color: #0D9488;
+    color: #FFFFFF;
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.25rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.budget-save-btn:hover {
+    background-color: #0F766E;
+}
+
+/* Daftar Progress Budget */
+.budget-monitor-list {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.budget-monitor-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.budget-item-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.budget-item-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.budget-cat-name {
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.45rem;
+    color: #1E1E1E;
+}
+
+.budget-badge {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.badge-safe {
+    color: #0D9488;
+}
+
+.badge-warning {
+    color: #D97706;
+}
+
+.badge-over {
+    color: #DC2626;
+}
+
+.budget-item-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    color: #3F3F46;
+}
+
+.budget-delete-btn {
+    background: none;
+    border: none;
+    color: #64748B;
+    cursor: pointer;
+    padding: 4px;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 6px;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.budget-delete-btn:hover {
+    color: #DC2626;
+    background-color: rgba(220, 38, 38, 0.1);
+}
+
+.budget-bar-track {
+    width: 100%;
+    height: 11px;
+    border-radius: 999px;
+    background-color: #E2E8F0;
+    overflow: hidden;
+}
+
+.budget-bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.35s ease;
+}
+
+.fill-safe {
+    background-color: #0D9488;
+}
+
+.fill-warning {
+    background-color: #F59E0B;
+}
+
+.fill-over {
+    background-color: #EF4444;
+}
+
+.budget-item-foot {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    color: #52525B;
+}
+
+.budget-alert-banner {
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.92rem;
+    background-color: #CCFBF1;
+    color: #0F766E;
+    border: 1px solid #99F6E4;
+}
+
+/* Dark Mode Support */
+body.dark-mode .budget-subtitle,
+body.dark-mode .budget-month-box label,
+body.dark-mode .budget-item-right,
+body.dark-mode .budget-item-foot {
+    color: #CBD5E1;
+}
+
+body.dark-mode .budget-card {
+    background-color: #1E293B;
+}
+
+body.dark-mode .budget-card-title,
+body.dark-mode .budget-field label,
+body.dark-mode .budget-cat-name {
+    color: #F1F5F9;
+}
+
+body.dark-mode .budget-month-input,
+body.dark-mode .budget-field select,
+body.dark-mode .budget-field input {
+    background-color: #0F172A;
+    color: #F1F5F9;
+    border-color: #475569;
+}
+
+body.dark-mode .budget-bar-track {
+    background-color: #334155;
+}
+
+@media (max-width: 900px) {
+    .budget-form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================================
+   HALAMAN PENGINGAT TAGIHAN
+   ========================================================= */
+.bills-top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.bills-auto-record {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.92rem;
+    color: #27272A;
+    cursor: pointer;
+}
+
+.bills-warning-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 16px;
+    border-radius: 10px;
+    background-color: #FEF3C7;
+    border: 1px solid #FDE68A;
+    color: #92400E;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.92rem;
+    margin-bottom: 20px;
+}
+
+.bills-card {
+    background-color: #ECFEFF;
+    border-radius: 14px;
+    padding: 22px 26px;
+    box-shadow: 0 4px 14px rgba(0, 78, 100, 0.08);
+    margin-bottom: 22px;
+}
+
+.bills-card-title {
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.65rem;
+    font-weight: 400;
+    color: #1E1E1E;
+    margin-bottom: 14px;
+}
+
+.bills-form-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr auto;
+    gap: 14px;
+    align-items: end;
+}
+
+.bills-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.bills-field label {
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.2rem;
+    color: #1E1E1E;
+}
+
+.bills-field input {
+    height: 46px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid #A3A3A3;
+    background-color: #FFFFFF;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    color: #1E1E1E;
+}
+
+.bills-field input:focus {
+    outline: 2px solid #067695;
+}
+
+.bills-add-btn {
+    height: 46px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 10px;
+    background-color: #0D9488;
+    color: #FFFFFF;
+    font-family: 'Jaldi', sans-serif;
+    font-size: 1.2rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.bills-add-btn:hover {
+    background-color: #0F766E;
+}
+
+.bills-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.bills-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.94rem;
+}
+
+.bills-table th {
+    text-align: left;
+    padding: 12px 14px;
+    font-weight: 500;
+    color: #52525B;
+    border-bottom: 1px solid rgba(6, 118, 149, 0.18);
+}
+
+.bills-table th.num-col,
+.bills-table td.num-col {
+    text-align: right;
+}
+
+.bills-table th.act-col,
+.bills-table td.act-col {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.bills-table td {
+    padding: 15px 14px;
+    color: #1E1E1E;
+    border-bottom: 1px solid rgba(6, 118, 149, 0.1);
+    vertical-align: middle;
+}
+
+.bills-table tr:last-child td {
+    border-bottom: none;
+}
+
+.bill-status-today {
+    color: #EA580C;
+    font-weight: 600;
+}
+
+.bill-status-soon {
+    color: #D97706;
+    font-weight: 600;
+}
+
+.bill-status-overdue {
+    color: #DC2626;
+    font-weight: 600;
+}
+
+.bill-status-paid {
+    color: #0D9488;
+    font-weight: 600;
+}
+
+.bill-status-normal {
+    color: #4B5563;
+}
+
+.bill-actions-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.bill-paid-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid #86EFAC;
+    background-color: #F0FDF4;
+    color: #15803D;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.bill-paid-btn:hover {
+    background-color: #DCFCE7;
+}
+
+.bill-del-btn {
+    background: none;
+    border: none;
+    color: #64748B;
+    padding: 6px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.bill-del-btn:hover {
+    color: #DC2626;
+    background-color: rgba(220, 38, 38, 0.1);
+}
+
+/* Dark Mode Support */
+body.dark-mode .bills-auto-record,
+body.dark-mode .bills-card-title,
+body.dark-mode .bills-field label,
+body.dark-mode .bills-table td {
+    color: #F1F5F9;
+}
+
+body.dark-mode .bills-card {
+    background-color: #1E293B;
+}
+
+body.dark-mode .bills-table th {
+    color: #94A3B8;
+    border-bottom-color: rgba(148, 163, 184, 0.2);
+}
+
+body.dark-mode .bills-table td {
+    border-bottom-color: rgba(148, 163, 184, 0.12);
+}
+
+body.dark-mode .bills-field input {
+    background-color: #0F172A;
+    color: #F1F5F9;
+    border-color: #475569;
+}
+
+@media (max-width: 960px) {
+    .bills-form-grid {
+        grid-template-columns: 1fr;
+    }
+}

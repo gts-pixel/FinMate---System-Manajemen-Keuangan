@@ -21,11 +21,11 @@ function rupiah($amount)
 }
 
 $goalStmt = $pdo->prepare(
-    "SELECT id_tujuan, nama_terget AS goal_name, jumlah_target AS target_amount,
+    "SELECT nama_terget AS goal_name, jumlah_target AS target_amount,
             terkumpul AS saved_amount, batas_waktu AS deadline
      FROM tujuan_menabung
      WHERE id_user = :user_id
-     ORDER BY batas_waktu ASC, id_tujuan DESC"
+     ORDER BY batas_waktu ASC"
 );
 $goalStmt->execute(['user_id' => $userId]);
 $goals = $goalStmt->fetchAll();
@@ -64,14 +64,14 @@ $goals = $goalStmt->fetchAll();
                     <span>Transaksi</span>
                 </a>
 
-                <a href="#" class="nav-item">
+                <a href="laporan.php" class="nav-item">
                     <svg width="24" height="24" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M3.125 3.125H10.4167V10.4167H3.125V3.125ZM14.5833 3.125H21.875V10.4167H14.5833V3.125ZM14.5833 14.5833H21.875V21.875H14.5833V14.5833ZM3.125 14.5833H10.4167V21.875H3.125V14.5833Z" stroke="#F3F3F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
-                    <span>Kategori</span>
+                    <span>Laporan Grafik</span>
                 </a>
 
-                <a href="#" class="nav-item">
+                <a href="budget.php" class="nav-item">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M19 7H5C3.89543 7 3 7.89543 3 9V18C3 19.1046 3.89543 20 5 20H19C20.1046 20 21 19.1046 21 18V9C21 7.89543 20.1046 7 19 7Z" stroke="#F3F3F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                         <path d="M16 14C16.5523 14 17 13.5523 17 13C17 12.4477 16.5523 12 16 12C15.4477 12 15 12.4477 15 13C15 13.5523 15.4477 14 16 14Z" fill="#F3F3F3"/>
@@ -87,7 +87,7 @@ $goals = $goalStmt->fetchAll();
                     <span>Tujuan Menabung</span>
                 </a>
 
-                <a href="#" class="nav-item">
+                <a href="tagihan.php" class="nav-item">
                     <svg width="24" height="24" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M23.3332 9.33331L16.3332 2.33331H6.99984C6.381 2.33331 5.78751 2.57915 5.34992 3.01673C4.91234 3.45432 4.6665 4.04781 4.6665 4.66665V23.3333C4.6665 23.9522 4.91234 24.5456 5.34992 24.9832C5.78751 25.4208 6.381 25.6666 6.99984 25.6666H20.9998C21.6187 25.6666 22.2122 25.4208 22.6498 24.9832C23.0873 24.5456 23.3332 23.9522 23.3332 23.3333V9.33331ZM16.3332 2.33331L16.3332 9.33331H23.3332M18.6665 15.1666H9.33317M18.6665 19.8333H9.33317M11.6665 10.5H9.33317" stroke="#F3F3F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>

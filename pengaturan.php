@@ -35,21 +35,21 @@ if (empty($_SESSION['user_id'])) {
                     <span>Beranda</span>
                 </a>
 
-                <a href="#" class="nav-item">
+                <a href="transaksi_notifikasi.php" class="nav-item">
                     <svg width="26" height="26" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M9.91671 28.3333L2.83337 21.25L9.91671 14.1667L11.9 16.1854L8.25212 19.8333H18.4167V22.6667H8.25212L11.9 26.3146L9.91671 28.3333ZM24.0834 19.8333L22.1 17.8146L25.748 14.1667H15.5834V11.3333H25.748L22.1 7.68541L24.0834 5.66666L31.1667 12.75L24.0834 19.8333Z" fill="#F3F3F3"/>
                     </svg>
                     <span>Transaksi</span>
                 </a>
 
-                <a href="#" class="nav-item">
+                <a href="laporan.php" class="nav-item">
                     <svg width="24" height="24" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M3.125 3.125H10.4167V10.4167H3.125V3.125ZM14.5833 3.125H21.875V10.4167H14.5833V3.125ZM14.5833 14.5833H21.875V21.875H14.5833V14.5833ZM3.125 14.5833H10.4167V21.875H3.125V14.5833Z" stroke="#F3F3F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
-                    <span>Kategori</span>
+                    <span>Laporan Grafik</span>
                 </a>
 
-                <a href="#" class="nav-item">
+                <a href="budget.php" class="nav-item">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M19 7H5C3.89543 7 3 7.89543 3 9V18C3 19.1046 3.89543 20 5 20H19C20.1046 20 21 19.1046 21 18V9C21 7.89543 20.1046 7 19 7Z" stroke="#F3F3F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                         <path d="M16 14C16.5523 14 17 13.5523 17 13C17 12.4477 16.5523 12 16 12C15.4477 12 15 12.4477 15 13C15 13.5523 15.4477 14 16 14Z" fill="#F3F3F3"/>
@@ -58,14 +58,14 @@ if (empty($_SESSION['user_id'])) {
                     <span>Budget</span>
                 </a>
 
-                <a href="#" class="nav-item">
+                <a href="tujuan_menabung.php" class="nav-item">
                     <svg width="26" height="24" viewBox="0 0 30 27" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M10.2625 15.6263L8.75 25.875L15 22.5L21.25 25.875L19.7375 15.615M23.75 9C23.75 13.3492 19.8325 16.875 15 16.875C10.1675 16.875 6.25 13.3492 6.25 9C6.25 4.65076 10.1675 1.125 15 1.125C19.8325 1.125 23.75 4.65076 23.75 9Z" stroke="#F3F3F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                     <span>Tujuan Menabung</span>
                 </a>
 
-                <a href="#" class="nav-item">
+                <a href="tagihan.php" class="nav-item">
                     <svg width="24" height="24" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M23.3333 9.33331L16.3333 2.33331H6.99996C6.38112 2.33331 5.78763 2.57915 5.35004 3.01673C4.91246 3.45432 4.66663 4.04781 4.66663 4.66665V23.3333C4.66663 23.9522 4.91246 24.5456 5.35004 24.9832C5.78763 25.4208 6.38112 25.6666 6.99996 25.6666H21C21.6188 25.6666 22.2123 25.4208 22.6499 24.9832C23.0875 24.5456 23.3333 23.9522 23.3333 23.3333V9.33331ZM16.3333 2.33331L16.3333 9.33331H23.3333M18.6666 15.1666H9.33329M18.6666 19.8333H9.33329M11.6666 10.5H9.33329" stroke="#F3F3F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
