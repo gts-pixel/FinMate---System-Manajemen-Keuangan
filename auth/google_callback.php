@@ -1,9 +1,16 @@
 <?php
-session_start();
+require_once __DIR__ . '/../includes/session.php';
 require_once __DIR__ . '/../config/db.php';
 $config = require __DIR__ . '/../config/google.php';
 require_once __DIR__ . '/google_oauth_helpers.php';
-$config['redirect_uri'] = googleRedirectUri();
+
+if (empty($config['client_id']) || empty($config['client_secret'])) {
+    redirectWithGoogleError('Konfigurasi Google OAuth belum lengkap.');
+}
+
+if (empty($config['redirect_uri'])) {
+    $config['redirect_uri'] = googleRedirectUri();
+}
 
 function googleHttpRequest($url, $method, array $headers = [], $body = null)
 {
@@ -62,18 +69,27 @@ function googleHttpRequest($url, $method, array $headers = [], $body = null)
     return $response;
 }
 
+if (!empty($_GET['error'])) {
+    unset($_SESSION['oauth_state']);
+    $msg = $_GET['error'] === 'access_denied'
+        ? 'Login dengan Google dibatalkan.'
+        : 'Autentikasi Google gagal (' . $_GET['error'] . ').';
+    redirectWithGoogleError($msg);
+}
+
 // Validasi state
 if (
     empty($_GET['state']) ||
     empty($_SESSION['oauth_state']) ||
     !hash_equals($_SESSION['oauth_state'], $_GET['state'])
 ) {
-    die('State OAuth tidak valid.');
+    unset($_SESSION['oauth_state']);
+    redirectWithGoogleError('Sesi login Google tidak valid atau sudah kedaluwarsa. Silakan coba lagi.');
 }
 unset($_SESSION['oauth_state']);
 
 if (empty($_GET['code'])) {
-    die('Login Google dibatalkan atau gagal.');
+    redirectWithGoogleError('Kode otorisasi Google tidak ditemukan. Silakan coba lagi.');
 }
 
 // 1. Tukar authorization code dengan access_token / id_token
@@ -93,12 +109,12 @@ $tokenResponse = googleHttpRequest(
     http_build_query($postData)
 );
 if ($tokenResponse === false) {
-    die('Gagal menghubungi endpoint token Google. Periksa koneksi internet dan konfigurasi PHP OpenSSL/allow_url_fopen.');
+    redirectWithGoogleError('Gagal menghubungi server Google OAuth. Periksa koneksi internet atau konfigurasi server.');
 }
 
 $tokenData = json_decode($tokenResponse, true);
 if (empty($tokenData['access_token'])) {
-    die('Gagal mendapatkan token dari Google.');
+    redirectWithGoogleError('Gagal mendapatkan token akses dari Google.');
 }
 
 // 2. Ambil data user dari Google UserInfo endpoint
@@ -110,7 +126,7 @@ $userInfoResponse = googleHttpRequest(
     ]
 );
 if ($userInfoResponse === false) {
-    die('Gagal mengambil profil dari Google. Periksa koneksi internet dan konfigurasi PHP OpenSSL/allow_url_fopen.');
+    redirectWithGoogleError('Gagal mengambil data profil dari Google.');
 }
 
 $googleUser = json_decode($userInfoResponse, true);
@@ -119,36 +135,78 @@ if (
     empty($googleUser['email']) ||
     empty($googleUser['email_verified'])
 ) {
-    die('Data profil Google tidak lengkap.');
+    redirectWithGoogleError('Email Google tidak tersedia atau belum terverifikasi.');
 }
 
-$email    = $googleUser['email'];
-$name     = $googleUser['name'] ?? explode('@', $email)[0];
+$email = trim((string) $googleUser['email']);
+$name  = trim((string) ($googleUser['name'] ?? ''));
+if ($name === '') {
+    $name = explode('@', $email, 2)[0];
+}
+$name = mb_substr($name, 0, 100);
 
-// 3. Cari akun dengan email Google yang sudah diverifikasi
-$stmt = $pdo->prepare('SELECT id_user AS id, nama AS name, email FROM `user` WHERE email = :email LIMIT 1');
-$stmt->execute(['email' => $email]);
-$user = $stmt->fetch();
+try {
+    // 3. Cari akun dengan email Google yang sudah diverifikasi
+    $stmt = $pdo->prepare('SELECT id_user AS id, nama AS name, email FROM `user` WHERE email = :email LIMIT 1');
+    $stmt->execute(['email' => $email]);
+    $user = $stmt->fetch();
 
-if ($user) {
-    $userId   = $user['id'];
-    $userName = $user['name'];
-} else {
-    // Buat akun baru dengan password acak yang tidak diketahui pengguna
-    $passwordHash = password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT);
-    if ($passwordHash === false) {
-        die('Gagal menyiapkan akun Google.');
+    if ($user) {
+        $userId   = (int) $user['id'];
+        $userName = $user['name'];
+    } else {
+        // Buat akun baru dengan password acak dan username unik
+        $passwordHash = password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT);
+        if ($passwordHash === false) {
+            redirectWithGoogleError('Gagal menyiapkan akun Google baru.');
+        }
+
+        $uniqueUsername = generateUniqueUsername($pdo, $email);
+
+        $pdo->beginTransaction();
+
+        $insert = $pdo->prepare(
+            'INSERT INTO `user` (nama, username, email, password_hash) VALUES (:name, :username, :email, :password_hash)'
+        );
+        $insert->execute([
+            'name'          => $name,
+            'username'      => $uniqueUsername,
+            'email'         => $email,
+            'password_hash' => $passwordHash,
+        ]);
+        $userId   = (int) $pdo->lastInsertId();
+        $userName = $name;
+
+        // Kategori awal default untuk pengguna baru dari Google OAuth
+        $defaultCategories = [
+            ['Gaji', 'pemasukan'],
+            ['Bonus', 'pemasukan'],
+            ['Makanan & Minuman', 'pengeluaran'],
+            ['Transportasi', 'pengeluaran'],
+            ['Tagihan & Utilitas', 'pengeluaran'],
+            ['Belanja', 'pengeluaran'],
+            ['Hiburan', 'pengeluaran'],
+            ['Kesehatan', 'pengeluaran'],
+            ['Lainnya', 'pengeluaran'],
+        ];
+        $catStmt = $pdo->prepare(
+            'INSERT INTO `kategori` (id_user, nama_kategori, jenis) VALUES (:id_user, :nama_kategori, :jenis)'
+        );
+        foreach ($defaultCategories as [$catName, $catType]) {
+            $catStmt->execute([
+                'id_user' => $userId,
+                'nama_kategori' => $catName,
+                'jenis' => $catType,
+            ]);
+        }
+
+        $pdo->commit();
     }
-
-    $insert = $pdo->prepare('INSERT INTO `user` (nama, username, email, password_hash) VALUES (:name, :username, :email, :password_hash)');
-    $insert->execute([
-        'name'          => $name,
-        'username'      => substr(explode('@', $email, 2)[0], 0, 50),
-        'email'         => $email,
-        'password_hash' => $passwordHash,
-    ]);
-    $userId   = $pdo->lastInsertId();
-    $userName = $name;
+} catch (Throwable $e) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    redirectWithGoogleError('Terjadi kesalahan database saat memproses login Google.');
 }
 
 // 4. Buat session login FinMate

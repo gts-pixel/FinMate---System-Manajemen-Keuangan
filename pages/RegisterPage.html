@@ -77,6 +77,18 @@
         const passwordInput = document.getElementById('passwordInput');
         const confirmPasswordInput = document.getElementById('confirmPasswordInput');
 
+        async function getCsrfToken() {
+            const response = await fetch('../auth/csrf_token.php', { credentials: 'same-origin' });
+            if (!response.ok) {
+                throw new Error('Gagal mengambil token keamanan.');
+            }
+            const data = await response.json();
+            if (typeof data.token !== 'string' || data.token === '') {
+                throw new Error('Token keamanan tidak tersedia.');
+            }
+            return data.token;
+        }
+
         function showError(message) {
             alertBox.style.color = '#8b0000';
             alertBox.textContent = message;
@@ -103,8 +115,10 @@
             submitBtn.textContent = 'Mendaftarkan...';
 
             try {
+                const csrfToken = await getCsrfToken();
                 const response = await fetch(registerForm.action, {
                     method: 'POST',
+                    headers: { 'X-CSRF-Token': csrfToken },
                     body: formData
                 });
 

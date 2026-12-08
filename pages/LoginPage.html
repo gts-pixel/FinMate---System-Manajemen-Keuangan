@@ -66,7 +66,20 @@
     <script>
         const loginForm = document.getElementById('loginForm');
         const submitBtn = document.getElementById('submitBtn');
+        const guestBtn = document.getElementById('guestBtn');
         const alertBox = document.getElementById('loginAlert');
+
+        async function getCsrfToken() {
+            const response = await fetch('../auth/csrf_token.php', { credentials: 'same-origin' });
+            if (!response.ok) {
+                throw new Error('Gagal mengambil token keamanan.');
+            }
+            const data = await response.json();
+            if (typeof data.token !== 'string' || data.token === '') {
+                throw new Error('Token keamanan tidak tersedia.');
+            }
+            return data.token;
+        }
 
         function showError(message) {
             alertBox.textContent = message;
@@ -78,6 +91,52 @@
             alertBox.style.display = 'none';
         }
 
+        const urlParams = new URLSearchParams(window.location.search);
+        const queryError = urlParams.get('error');
+        if (queryError) {
+            showError(queryError);
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+
+        if (guestBtn) {
+            const guestLabel = guestBtn.querySelector('span');
+            const defaultGuestText = guestLabel ? guestLabel.textContent : 'Sign in as Guest';
+
+            guestBtn.addEventListener('click', async function () {
+                hideError();
+                guestBtn.disabled = true;
+                if (guestLabel) {
+                    guestLabel.textContent = 'Signing in as Guest...';
+                }
+
+                try {
+                    const csrfToken = await getCsrfToken();
+                    const response = await fetch('../auth/guest_login.php', {
+                        method: 'POST',
+                        headers: { 'X-CSRF-Token': csrfToken }
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success && data.redirect) {
+                        window.location.href = data.redirect;
+                    } else {
+                        showError(data.message || 'Gagal masuk sebagai tamu.');
+                        guestBtn.disabled = false;
+                        if (guestLabel) {
+                            guestLabel.textContent = defaultGuestText;
+                        }
+                    }
+                } catch (error) {
+                    showError('Gagal terhubung ke server PHP.');
+                    guestBtn.disabled = false;
+                    if (guestLabel) {
+                        guestLabel.textContent = defaultGuestText;
+                    }
+                }
+            });
+        }
+
         loginForm.addEventListener('submit', async function (e) {
             e.preventDefault();
             hideError();
@@ -87,8 +146,10 @@
             submitBtn.textContent = 'Logging in...';
 
             try {
+                const csrfToken = await getCsrfToken();
                 const response = await fetch(loginForm.action, {
                     method: 'POST',
+                    headers: { 'X-CSRF-Token': csrfToken },
                     body: formData
                 });
 

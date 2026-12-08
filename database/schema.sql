@@ -49,15 +49,17 @@ CREATE TABLE IF NOT EXISTS `transaksi` (
         ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 4. Tabel Budget Per Kategori
+-- 4. Tabel Budget Per Kategori & Periode Bulan (YYYY-MM)
 CREATE TABLE IF NOT EXISTS `budget` (
     id_budget INT AUTO_INCREMENT PRIMARY KEY,
     id_user INT NOT NULL,
     id_kategori INT NOT NULL,
+    periode CHAR(7) NOT NULL,
     jumlah_budget DECIMAL(15, 2) NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    UNIQUE KEY uq_budget_user_kategori (id_user, id_kategori),
+    UNIQUE KEY uq_budget_user_kategori_periode (id_user, id_kategori, periode),
+    INDEX idx_budget_user_periode (id_user, periode),
     CONSTRAINT fk_budget_user
         FOREIGN KEY (id_user) REFERENCES `user`(id_user)
         ON DELETE CASCADE,
@@ -67,11 +69,10 @@ CREATE TABLE IF NOT EXISTS `budget` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 5. Tabel Tujuan Menabung
--- Catatan: kolom `nama_terget` dipertahankan agar sesuai dengan query di beranda.php & tujuan_menabung.php
 CREATE TABLE IF NOT EXISTS `tujuan_menabung` (
     id_tujuan INT AUTO_INCREMENT PRIMARY KEY,
     id_user INT NOT NULL,
-    nama_terget VARCHAR(150) NOT NULL,
+    nama_target VARCHAR(150) NOT NULL,
     jumlah_target DECIMAL(15, 2) NOT NULL,
     terkumpul DECIMAL(15, 2) NOT NULL DEFAULT 0.00,
     batas_waktu DATE NULL DEFAULT NULL,
@@ -86,15 +87,20 @@ CREATE TABLE IF NOT EXISTS `tujuan_menabung` (
 CREATE TABLE IF NOT EXISTS `tagihan` (
     id_tagihan INT AUTO_INCREMENT PRIMARY KEY,
     id_user INT NOT NULL,
+    id_kategori INT NULL DEFAULT NULL,
     nama_tagihan VARCHAR(150) NOT NULL,
     jumlah DECIMAL(15, 2) NOT NULL,
     tanggal_jatuh_tempo DATE NOT NULL,
+    frekuensi ENUM('sekali', 'bulanan') NOT NULL DEFAULT 'sekali',
     status ENUM('belum lunas', 'lunas') NOT NULL DEFAULT 'belum lunas',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_tagihan_user_status_tempo (id_user, status, tanggal_jatuh_tempo),
     CONSTRAINT fk_tagihan_user
         FOREIGN KEY (id_user) REFERENCES `user`(id_user)
-        ON DELETE CASCADE
+        ON DELETE CASCADE,
+    CONSTRAINT fk_tagihan_kategori
+        FOREIGN KEY (id_kategori) REFERENCES `kategori`(id_kategori)
+        ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 7. Tabel Laporan Bug (Pengaturan -> Melaporkan)
@@ -133,4 +139,16 @@ CREATE TABLE IF NOT EXISTS `password_reset` (
     CONSTRAINT fk_password_reset_user
         FOREIGN KEY (id_user) REFERENCES `user`(id_user)
         ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 10. Pembatasan Percobaan Login
+CREATE TABLE IF NOT EXISTS `login_rate_limits` (
+    id_rate_limit BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    bucket_hash CHAR(64) NOT NULL,
+    window_started_at DATETIME NOT NULL,
+    failed_attempts SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    locked_until DATETIME NULL DEFAULT NULL,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_login_rate_bucket (bucket_hash),
+    INDEX idx_login_rate_updated (updated_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

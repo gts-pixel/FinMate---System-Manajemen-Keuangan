@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../includes/csrf.php';
 header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/../config/db.php';
 
@@ -8,6 +8,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode(['success' => false, 'message' => 'Method tidak diizinkan.']);
     exit;
 }
+
+requireValidCsrfRequest(true);
 
 $nama = trim($_POST['nama'] ?? '');
 $username = trim($_POST['username'] ?? '');
@@ -112,6 +114,7 @@ try {
     $pdo->commit();
 
     session_regenerate_id(true);
+    unset($_SESSION['csrf_token']);
     $_SESSION['user_id'] = $userId;
     $_SESSION['user_name'] = $nama;
     $_SESSION['user_role'] = 'user';

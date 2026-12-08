@@ -1,34 +1,156 @@
 <?php
-session_start();
-
-if (empty($_SESSION['user_id'])) {
-    header('Location: pages/LoginPage.html');
-    exit;
-}
-
+require_once __DIR__ . '/includes/auth_guard.php';
+require_once __DIR__ . '/includes/helpers.php';
 require_once __DIR__ . '/config/db.php';
 
 $userId = (int) $_SESSION['user_id'];
 
-function e($value)
+function isValidGoalDate(string $date): bool
 {
-    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+        return false;
+    }
+    $dt = DateTimeImmutable::createFromFormat('Y-m-d', $date);
+    return $dt !== false && $dt->format('Y-m-d') === $date;
 }
 
-function rupiah($amount)
-{
-    return 'Rp ' . number_format((float) $amount, 0, ',', '.');
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    requireValidCsrfRequest();
+    $action = $_POST['action'] ?? '';
+
+    if ($action === 'create_goal') {
+        $namaTarget = mb_substr(trim((string) ($_POST['nama_target'] ?? '')), 0, 150);
+        $jumlahTarget = (float) ($_POST['jumlah_target'] ?? 0);
+        $terkumpul = max(0, (float) ($_POST['terkumpul'] ?? 0));
+        $batasWaktu = trim((string) ($_POST['batas_waktu'] ?? ''));
+
+        if ($namaTarget === '' || $jumlahTarget <= 0 || !isValidGoalDate($batasWaktu)) {
+            $_SESSION['goal_flash'] = ['type' => 'error', 'message' => 'Nama target, nominal target (> 0), dan batas waktu yang valid wajib diisi.'];
+        } else {
+            $stmt = $pdo->prepare(
+                'INSERT INTO tujuan_menabung (id_user, nama_target, jumlah_target, terkumpul, batas_waktu)
+                 VALUES (:user_id, :nama_target, :jumlah_target, :terkumpul, :batas_waktu)'
+            );
+            $stmt->execute([
+                'user_id' => $userId,
+                'nama_target' => $namaTarget,
+                'jumlah_target' => $jumlahTarget,
+                'terkumpul' => $terkumpul,
+                'batas_waktu' => $batasWaktu,
+            ]);
+            $_SESSION['goal_flash'] = ['type' => 'success', 'message' => 'Target menabung baru berhasil ditambahkan.'];
+        }
+    } elseif ($action === 'add_deposit') {
+        $goalId = (int) ($_POST['id_tujuan'] ?? 0);
+        $depositAmount = (float) ($_POST['jumlah_setoran'] ?? 0);
+        $recordTx = !empty($_POST['record_tx']);
+
+        if ($goalId <= 0 || $depositAmount <= 0) {
+            $_SESSION['goal_flash'] = ['type' => 'error', 'message' => 'Nominal setoran harus lebih dari 0.'];
+        } else {
+            $findStmt = $pdo->prepare(
+                'SELECT id_tujuan, nama_target FROM tujuan_menabung WHERE id_tujuan = :id AND id_user = :user_id LIMIT 1'
+            );
+            $findStmt->execute(['id' => $goalId, 'user_id' => $userId]);
+            $goalRow = $findStmt->fetch();
+
+            if (!$goalRow) {
+                $_SESSION['goal_flash'] = ['type' => 'error', 'message' => 'Target menabung tidak ditemukan.'];
+            } else {
+                $pdo->beginTransaction();
+                try {
+                    $updStmt = $pdo->prepare(
+                        'UPDATE tujuan_menabung SET terkumpul = terkumpul + :amount WHERE id_tujuan = :id AND id_user = :user_id'
+                    );
+                    $updStmt->execute([
+                        'amount' => $depositAmount,
+                        'id' => $goalId,
+                        'user_id' => $userId,
+                    ]);
+
+                    if ($recordTx) {
+                        $txStmt = $pdo->prepare(
+                            "INSERT INTO transaksi (id_user, tanggal, deskripsi, jenis, nominal)
+                             VALUES (:user_id, :tanggal, :deskripsi, 'pengeluaran', :nominal)"
+                        );
+                        $txStmt->execute([
+                            'user_id' => $userId,
+                            'tanggal' => date('Y-m-d'),
+                            'deskripsi' => 'Setoran tabungan: ' . $goalRow['nama_target'],
+                            'nominal' => $depositAmount,
+                        ]);
+                    }
+
+                    $pdo->commit();
+                    $_SESSION['goal_flash'] = [
+                        'type' => 'success',
+                        'message' => $recordTx
+                            ? 'Dana tabungan ditambahkan dan dicatat ke riwayat transaksi.'
+                            : 'Dana tabungan berhasil ditambahkan.',
+                    ];
+                } catch (Throwable $e) {
+                    if ($pdo->inTransaction()) {
+                        $pdo->rollBack();
+                    }
+                    $_SESSION['goal_flash'] = ['type' => 'error', 'message' => 'Gagal menambahkan dana tabungan.'];
+                }
+            }
+        }
+    } elseif ($action === 'update_goal') {
+        $goalId = (int) ($_POST['id_tujuan'] ?? 0);
+        $namaTarget = mb_substr(trim((string) ($_POST['nama_target'] ?? '')), 0, 150);
+        $jumlahTarget = (float) ($_POST['jumlah_target'] ?? 0);
+        $terkumpul = max(0, (float) ($_POST['terkumpul'] ?? 0));
+        $batasWaktu = trim((string) ($_POST['batas_waktu'] ?? ''));
+
+        if ($goalId <= 0 || $namaTarget === '' || $jumlahTarget <= 0 || !isValidGoalDate($batasWaktu)) {
+            $_SESSION['goal_flash'] = ['type' => 'error', 'message' => 'Data pembaruan target menabung tidak valid.'];
+        } else {
+            $updStmt = $pdo->prepare(
+                'UPDATE tujuan_menabung
+                 SET nama_target = :nama_target, jumlah_target = :jumlah_target, terkumpul = :terkumpul, batas_waktu = :batas_waktu
+                 WHERE id_tujuan = :id AND id_user = :user_id'
+            );
+            $updStmt->execute([
+                'nama_target' => $namaTarget,
+                'jumlah_target' => $jumlahTarget,
+                'terkumpul' => $terkumpul,
+                'batas_waktu' => $batasWaktu,
+                'id' => $goalId,
+                'user_id' => $userId,
+            ]);
+            $_SESSION['goal_flash'] = ['type' => 'success', 'message' => 'Target menabung berhasil diperbarui.'];
+        }
+    } elseif ($action === 'delete_goal') {
+        $goalId = (int) ($_POST['id_tujuan'] ?? 0);
+        if ($goalId > 0) {
+            $delStmt = $pdo->prepare('DELETE FROM tujuan_menabung WHERE id_tujuan = :id AND id_user = :user_id');
+            $delStmt->execute(['id' => $goalId, 'user_id' => $userId]);
+            $_SESSION['goal_flash'] = ['type' => 'success', 'message' => 'Target menabung berhasil dihapus.'];
+        }
+    }
+
+    header('Location: tujuan_menabung.php');
+    exit;
 }
+
+$flash = $_SESSION['goal_flash'] ?? null;
+unset($_SESSION['goal_flash']);
 
 $goalStmt = $pdo->prepare(
-    "SELECT nama_terget AS goal_name, jumlah_target AS target_amount,
+    "SELECT id_tujuan, nama_target AS goal_name, jumlah_target AS target_amount,
             terkumpul AS saved_amount, batas_waktu AS deadline
      FROM tujuan_menabung
      WHERE id_user = :user_id
-     ORDER BY batas_waktu ASC"
+     ORDER BY batas_waktu ASC, id_tujuan DESC"
 );
 $goalStmt->execute(['user_id' => $userId]);
 $goals = $goalStmt->fetchAll();
+
+$shortMonths = [
+    1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+    'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+];
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -43,76 +165,7 @@ $goals = $goalStmt->fetchAll();
     <div class="app-layout">
         <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-        <aside class="sidebar" id="sidebar">
-            <div class="sidebar-brand">
-                <img src="assets/img/Untitled_Design__6_-removebg-preview.png" alt="FinMate Logo" class="sidebar-logo">
-                <span class="sidebar-title">FinMate</span>
-            </div>
-
-            <nav class="sidebar-nav">
-                <a href="beranda.php" class="nav-item">
-                    <svg width="26" height="22" viewBox="0 0 33 27" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M12.375 24.75V13.5H20.625V24.75M4.125 10.125L16.5 2.25L28.875 10.125V22.5C28.875 23.0967 28.5853 23.669 28.0695 24.091C27.5538 24.5129 26.8543 24.75 26.125 24.75H6.875C6.14565 24.75 5.44618 24.5129 4.93046 24.091C4.41473 23.669 4.125 23.0967 4.125 22.5V10.125Z" stroke="#F3F3F3" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span>Beranda</span>
-                </a>
-
-                <a href="transaksi_notifikasi.php" class="nav-item">
-                    <svg width="26" height="26" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M9.91683 28.3333L2.8335 21.25L9.91683 14.1667L11.9002 16.1854L8.25225 19.8333H18.4168V22.6667H8.25225L11.9002 26.3146L9.91683 28.3333ZM24.0835 19.8333L22.1002 17.8146L25.7481 14.1667H15.5835V11.3333H25.7481L22.1002 7.68541L24.0835 5.66666L31.1668 12.75L24.0835 19.8333Z" fill="#F3F3F3"/>
-                    </svg>
-                    <span>Transaksi</span>
-                </a>
-
-                <a href="laporan.php" class="nav-item">
-                    <svg width="24" height="24" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M3.125 3.125H10.4167V10.4167H3.125V3.125ZM14.5833 3.125H21.875V10.4167H14.5833V3.125ZM14.5833 14.5833H21.875V21.875H14.5833V14.5833ZM3.125 14.5833H10.4167V21.875H3.125V14.5833Z" stroke="#F3F3F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span>Laporan Grafik</span>
-                </a>
-
-                <a href="budget.php" class="nav-item">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M19 7H5C3.89543 7 3 7.89543 3 9V18C3 19.1046 3.89543 20 5 20H19C20.1046 20 21 19.1046 21 18V9C21 7.89543 20.1046 7 19 7Z" stroke="#F3F3F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M16 14C16.5523 14 17 13.5523 17 13C17 12.4477 16.5523 12 16 12C15.4477 12 15 12.4477 15 13C15 13.5523 15.4477 14 16 14Z" fill="#F3F3F3"/>
-                        <path d="M3 10V6C3 4.89543 3.89543 4 5 4H18" stroke="#F3F3F3" stroke-width="2" stroke-linecap="round"/>
-                    </svg>
-                    <span>Budget</span>
-                </a>
-
-                <a href="tujuan_menabung.php" class="nav-item active">
-                    <svg width="26" height="24" viewBox="0 0 30 27" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M10.2625 15.6263L8.75 25.875L15 22.5L21.25 25.875L19.7375 15.615M23.75 9C23.75 13.3492 19.8325 16.875 15 16.875C10.1675 16.875 6.25 13.3492 6.25 9C6.25 4.65076 10.1675 1.125 15 1.125C19.8325 1.125 23.75 4.65076 23.75 9Z" stroke="#F3F3F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span>Tujuan Menabung</span>
-                </a>
-
-                <a href="tagihan.php" class="nav-item">
-                    <svg width="24" height="24" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M23.3332 9.33331L16.3332 2.33331H6.99984C6.381 2.33331 5.78751 2.57915 5.34992 3.01673C4.91234 3.45432 4.6665 4.04781 4.6665 4.66665V23.3333C4.6665 23.9522 4.91234 24.5456 5.34992 24.9832C5.78751 25.4208 6.381 25.6666 6.99984 25.6666H20.9998C21.6187 25.6666 22.2122 25.4208 22.6498 24.9832C23.0873 24.5456 23.3332 23.9522 23.3332 23.3333V9.33331ZM16.3332 2.33331L16.3332 9.33331H23.3332M18.6665 15.1666H9.33317M18.6665 19.8333H9.33317M11.6665 10.5H9.33317" stroke="#F3F3F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span>Tagihan</span>
-                </a>
-
-                <a href="pengaturan.php" class="nav-item">
-                    <svg width="24" height="24" viewBox="0 0 27 27" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M10.4063 24.75L9.95635 21.15C9.7126 21.0563 9.48291 20.9438 9.26728 20.8125C9.05166 20.6812 8.84072 20.5406 8.63447 20.3906L5.2876 21.7969L2.19385 16.4531L5.09072 14.2594C5.07197 14.1281 5.0626 14.0016 5.0626 13.8797V13.1203C5.0626 12.9984 5.07197 12.8719 5.09072 12.7406L2.19385 10.5469L5.2876 5.20312L8.63447 6.60938C8.84072 6.45937 9.05635 6.31875 9.28135 6.1875C9.50635 6.05625 9.73135 5.94375 9.95635 5.85L10.4063 2.25H16.5938L17.0438 5.85C17.2876 5.94375 17.5173 6.05625 17.7329 6.1875C17.9485 6.31875 18.1595 6.45937 18.3657 6.60938L21.7126 5.20312L24.8063 10.5469L21.9095 12.7406C21.9282 12.8719 21.9376 12.9984 21.9376 13.1203V13.8797C21.9376 14.0016 21.9188 14.1281 21.8813 14.2594L24.7782 16.4531L21.6845 21.7969L18.3657 20.3906C18.1595 20.5406 17.9438 20.6812 17.7188 20.8125C17.4938 20.9438 17.2688 21.0563 17.0438 21.15L16.5938 24.75H10.4063ZM13.5563 17.4375C14.6438 17.4375 15.572 17.0531 16.3407 16.2844C17.1095 15.5156 17.4938 14.5875 17.4938 13.5C17.4938 12.4125 17.1095 11.4844 16.3407 10.7156C15.572 9.94688 14.6438 9.5625 13.5563 9.5625C12.4501 9.5625 11.5173 9.94688 10.7579 10.7156C9.99854 11.4844 9.61885 12.4125 9.61885 13.5C9.61885 14.5875 9.99854 15.5156 10.7579 16.2844C11.5173 17.0531 12.4501 17.4375 13.5563 17.4375Z" fill="#F3F3F3"/>
-                    </svg>
-                    <span>Pengaturan</span>
-                </a>
-
-                <a href="pengaturan.php#feedbackSection" class="nav-item">
-                    <svg width="24" height="20" viewBox="0 0 28 23" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M24.5 14.375C24.5 14.8833 24.2542 15.3708 23.8166 15.7303C23.379 16.0897 22.7855 16.2917 22.1667 16.2917H8.16667L3.5 20.125V4.79167C3.5 4.28334 3.74583 3.79582 4.18342 3.43638C4.621 3.07693 5.21449 2.875 5.83333 2.875H22.1667C22.7855 2.875 23.379 3.07693 23.8166 3.43638C24.2542 3.79582 24.5 4.28334 24.5 4.79167V14.375Z" stroke="#F3F3F3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span>Masukan</span>
-                </a>
-            </nav>
-
-            <div class="sidebar-footer">
-                <a href="auth/logout.php" class="logout-btn">Keluar</a>
-            </div>
-        </aside>
+        <?php $activePage = 'goals'; require __DIR__ . '/includes/sidebar.php'; ?>
 
         <main class="main-content">
             <header class="topbar">
@@ -131,23 +184,32 @@ $goals = $goalStmt->fetchAll();
                 </div>
             </header>
 
+            <?php if (is_array($flash) && !empty($flash['message'])): ?>
+            <div class="settings-alert <?= ($flash['type'] ?? '') === 'error' ? 'settings-alert-error' : 'settings-alert-success' ?>" role="alert">
+                <?= e($flash['message']) ?>
+            </div>
+            <?php endif; ?>
+
             <!-- Form Buat Target Menabung Baru -->
             <section class="savings-form-card">
                 <h2 class="savings-form-title">Buat Target Menabung Baru</h2>
-                <form id="goalForm" class="savings-form-grid">
+                <form id="goalForm" method="POST" action="tujuan_menabung.php" class="savings-form-grid">
+    <?= csrfField() ?>
+                    <input type="hidden" name="action" value="create_goal">
+
                     <div class="savings-field">
                         <label for="goalName">Nama Target</label>
-                        <input type="text" id="goalName" name="nama_terget" placeholder="Beli Laptop" required>
+                        <input type="text" id="goalName" name="nama_target" maxlength="150" placeholder="Beli Laptop" required>
                     </div>
 
                     <div class="savings-field">
                         <label for="targetAmount">Jumlah Target (Rp)</label>
-                        <input type="number" id="targetAmount" name="jumlah_target" min="1" step="1" placeholder="8000000" required>
+                        <input type="number" id="targetAmount" name="jumlah_target" min="1" step="1000" placeholder="8000000" required>
                     </div>
 
                     <div class="savings-field">
                         <label for="deadline">Batas Waktu</label>
-                        <input type="date" id="deadline" name="batas_waktu" required>
+                        <input type="date" id="deadline" name="batas_waktu" value="<?= e(date('Y-m-d', strtotime('+3 months'))) ?>" required>
                     </div>
 
                     <button type="submit" class="savings-submit-btn">Simpan Target</button>
@@ -162,11 +224,19 @@ $goals = $goalStmt->fetchAll();
                         $target = (float) $goal['target_amount'];
                         $saved = (float) $goal['saved_amount'];
                         $percent = $target > 0 ? min(100, (int) round($saved / $target * 100)) : 0;
+                        $deadlineLabel = '-';
+                        if (!empty($goal['deadline'])) {
+                            $ts = strtotime($goal['deadline']);
+                            $deadlineLabel = date('j', $ts) . ' ' . $shortMonths[(int) date('n', $ts)] . ' ' . date('Y', $ts);
+                        }
                     ?>
                     <article class="saving-goal-card">
                         <div>
                             <h3 class="saving-goal-name"><?= e($goal['goal_name']) ?></h3>
-                            <p class="saving-goal-meta">Tenggat: <?= e($goal['deadline'] ?: '-') ?></p>
+                            <p class="saving-goal-meta">
+                                Tenggat: <?= e($deadlineLabel) ?>
+                                <?= $saved >= $target && $target > 0 ? ' · Tercapai!' : '' ?>
+                            </p>
                         </div>
 
                         <div>
@@ -176,6 +246,40 @@ $goals = $goalStmt->fetchAll();
                             </div>
                             <div class="saving-progress-track">
                                 <span class="saving-progress-fill" style="width: <?= $percent ?>%"></span>
+                            </div>
+                        </div>
+
+                        <div class="goal-card-actions">
+                            <button
+                                type="button"
+                                class="goal-deposit-btn"
+                                data-id="<?= (int) $goal['id_tujuan'] ?>"
+                                data-name="<?= e($goal['goal_name']) ?>"
+                            >+ Tambah Dana</button>
+
+                            <div class="goal-card-actions-right">
+                                <button
+                                    type="button"
+                                    class="tx-edit-btn goal-edit-btn"
+                                    data-id="<?= (int) $goal['id_tujuan'] ?>"
+                                    data-name="<?= e($goal['goal_name']) ?>"
+                                    data-target="<?= e((string) (float) $goal['target_amount']) ?>"
+                                    data-saved="<?= e((string) (float) $goal['saved_amount']) ?>"
+                                    data-deadline="<?= e((string) ($goal['deadline'] ?? '')) ?>"
+                                >Edit</button>
+
+                                <form method="POST" action="tujuan_menabung.php" onsubmit="return confirm('Hapus target menabung ini?');" style="display:inline;">
+    <?= csrfField() ?>
+                                    <input type="hidden" name="action" value="delete_goal">
+                                    <input type="hidden" name="id_tujuan" value="<?= (int) $goal['id_tujuan'] ?>">
+                                    <button type="submit" class="bill-del-btn" title="Hapus Target" aria-label="Hapus Target">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <polyline points="3 6 5 6 21 6"></polyline>
+                                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                                            <path d="M10 11v6M14 11v6"></path>
+                                        </svg>
+                                    </button>
+                                </form>
                             </div>
                         </div>
                     </article>
@@ -192,20 +296,161 @@ $goals = $goalStmt->fetchAll();
         </main>
     </div>
 
+    <!-- Modal Tambah Dana Tabungan -->
+    <div class="finmate-modal" id="depositModal" role="dialog" aria-modal="true" aria-labelledby="depositModalTitle">
+        <div class="finmate-modal-dialog">
+            <div class="finmate-modal-header">
+                <h2 class="finmate-modal-title" id="depositModalTitle">Tambah Dana Tabungan</h2>
+                <button type="button" class="finmate-modal-close" id="closeDepositModal" aria-label="Tutup">&times;</button>
+            </div>
+
+            <form method="POST" action="tujuan_menabung.php" class="parsed-form">
+    <?= csrfField() ?>
+                <input type="hidden" name="action" value="add_deposit">
+                <input type="hidden" name="id_tujuan" id="depositGoalId" value="">
+
+                <p class="settings-desc" id="depositGoalLabel" style="margin-bottom: 4px;"></p>
+
+                <div class="parsed-field">
+                    <label for="depositAmount">Nominal Setoran (Rp)</label>
+                    <input type="number" id="depositAmount" name="jumlah_setoran" min="1" step="1000" placeholder="Contoh: 250000" required>
+                </div>
+
+                <label class="bills-auto-record">
+                    <input type="checkbox" name="record_tx" value="1">
+                    <span>Catat juga sebagai pengeluaran di Riwayat Transaksi</span>
+                </label>
+
+                <div class="modal-actions">
+                    <button type="button" class="parser-btn-secondary" id="cancelDepositModal">Batal</button>
+                    <button type="submit" class="parser-btn-primary">Simpan Setoran</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Edit Target Menabung -->
+    <div class="finmate-modal" id="editGoalModal" role="dialog" aria-modal="true" aria-labelledby="editGoalModalTitle">
+        <div class="finmate-modal-dialog">
+            <div class="finmate-modal-header">
+                <h2 class="finmate-modal-title" id="editGoalModalTitle">Edit Target Menabung</h2>
+                <button type="button" class="finmate-modal-close" id="closeEditGoalModal" aria-label="Tutup">&times;</button>
+            </div>
+
+            <form method="POST" action="tujuan_menabung.php" class="parsed-form">
+    <?= csrfField() ?>
+                <input type="hidden" name="action" value="update_goal">
+                <input type="hidden" name="id_tujuan" id="editGoalId" value="">
+
+                <div class="parsed-field">
+                    <label for="editGoalName">Nama Target</label>
+                    <input type="text" id="editGoalName" name="nama_target" maxlength="150" required>
+                </div>
+
+                <div class="parsed-field">
+                    <label for="editGoalTarget">Jumlah Target (Rp)</label>
+                    <input type="number" id="editGoalTarget" name="jumlah_target" min="1" step="1000" required>
+                </div>
+
+                <div class="parsed-field">
+                    <label for="editGoalSaved">Dana Terkumpul (Rp)</label>
+                    <input type="number" id="editGoalSaved" name="terkumpul" min="0" step="1000" required>
+                </div>
+
+                <div class="parsed-field">
+                    <label for="editGoalDeadline">Batas Waktu</label>
+                    <input type="date" id="editGoalDeadline" name="batas_waktu" required>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="parser-btn-secondary" id="cancelEditGoalModal">Batal</button>
+                    <button type="submit" class="parser-btn-primary">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script src="assets/js/script.js"></script>
     <script>
         const focusGoalBtn = document.getElementById('focusGoalBtn');
         const goalNameInput = document.getElementById('goalName');
-        const goalForm = document.getElementById('goalForm');
 
-        focusGoalBtn.addEventListener('click', () => {
-            goalNameInput.focus();
-            goalNameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (focusGoalBtn && goalNameInput) {
+            focusGoalBtn.addEventListener('click', () => {
+                goalNameInput.focus();
+                goalNameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+        }
+
+        // Modal Tambah Dana
+        const depositModal = document.getElementById('depositModal');
+        const depositGoalId = document.getElementById('depositGoalId');
+        const depositGoalLabel = document.getElementById('depositGoalLabel');
+        const depositAmount = document.getElementById('depositAmount');
+        const closeDepositModal = document.getElementById('closeDepositModal');
+        const cancelDepositModal = document.getElementById('cancelDepositModal');
+
+        function closeDeposit() {
+            depositModal.classList.remove('open');
+        }
+
+        document.querySelectorAll('.goal-deposit-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                depositGoalId.value = btn.dataset.id || '';
+                depositGoalLabel.textContent = 'Target: ' + (btn.dataset.name || '');
+                depositAmount.value = '';
+                depositModal.classList.add('open');
+                depositAmount.focus();
+            });
         });
 
-        goalForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            alert('Form target menabung siap dihubungkan ke endpoint PHP penyimpanan ke tabel tujuan_menabung.');
+        if (closeDepositModal) closeDepositModal.addEventListener('click', closeDeposit);
+        if (cancelDepositModal) cancelDepositModal.addEventListener('click', closeDeposit);
+        if (depositModal) {
+            depositModal.addEventListener('click', (e) => {
+                if (e.target === depositModal) closeDeposit();
+            });
+        }
+
+        // Modal Edit Target
+        const editGoalModal = document.getElementById('editGoalModal');
+        const editGoalId = document.getElementById('editGoalId');
+        const editGoalName = document.getElementById('editGoalName');
+        const editGoalTarget = document.getElementById('editGoalTarget');
+        const editGoalSaved = document.getElementById('editGoalSaved');
+        const editGoalDeadline = document.getElementById('editGoalDeadline');
+        const closeEditGoalModal = document.getElementById('closeEditGoalModal');
+        const cancelEditGoalModal = document.getElementById('cancelEditGoalModal');
+
+        function closeEditGoal() {
+            editGoalModal.classList.remove('open');
+        }
+
+        document.querySelectorAll('.goal-edit-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                editGoalId.value = btn.dataset.id || '';
+                editGoalName.value = btn.dataset.name || '';
+                editGoalTarget.value = btn.dataset.target ? Math.round(Number(btn.dataset.target)) : '';
+                editGoalSaved.value = btn.dataset.saved ? Math.round(Number(btn.dataset.saved)) : '0';
+                editGoalDeadline.value = btn.dataset.deadline || '';
+                editGoalModal.classList.add('open');
+                editGoalName.focus();
+            });
+        });
+
+        if (closeEditGoalModal) closeEditGoalModal.addEventListener('click', closeEditGoal);
+        if (cancelEditGoalModal) cancelEditGoalModal.addEventListener('click', closeEditGoal);
+        if (editGoalModal) {
+            editGoalModal.addEventListener('click', (e) => {
+                if (e.target === editGoalModal) closeEditGoal();
+            });
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeDeposit();
+                closeEditGoal();
+            }
         });
     </script>
 </body>

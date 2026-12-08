@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', function() {
             sidebar.classList.toggle('open');
             overlay.classList.toggle('active');
         }
-    } 
+    }
 
     if (menuToggle) {
         menuToggle.addEventListener('click', toggleSidebar);
@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Interaksi Rating Bintang
     const starBtns = document.querySelectorAll('.star-btn');
-    const ratingInput = document.querySelectorAll('ratingInput');
+    const ratingInput = document.getElementById('ratingInput');
 
     if (starBtns.length > 0 && ratingInput) {
         starBtns.forEach(btn => {
@@ -35,26 +35,26 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Pengalih Tema Terang / Gelap (Dark/Light Mode)
+    // Pengalih Tema Terang / Gelap (Dark/Light Mode) lintas seluruh halaman
     const lightThemeBtn = document.getElementById('lightThemeBtn');
-    const darkThemebtn = document.getElementById('darkThemeBtn');
+    const darkThemeBtn = document.getElementById('darkThemeBtn');
 
     function applyTheme(theme) {
         const isDark = theme === 'dark';
         document.body.classList.toggle('dark-mode', isDark);
 
-        if (lightThemeBtn && darkThemebtn) {
+        if (lightThemeBtn && darkThemeBtn) {
             lightThemeBtn.classList.toggle('selected', !isDark);
-            darkThemebtn.classList.toggle('selected', isDark);
+            darkThemeBtn.classList.toggle('selected', isDark);
         }
-        localStorage.setItem('finmate_theme', theme)
+        localStorage.setItem('finmate_theme', isDark ? 'dark' : 'light');
     }
+
+    // Terapkan tema tersimpan di semua halaman
+    applyTheme(localStorage.getItem('finmate_theme') || 'light');
 
     if (lightThemeBtn && darkThemeBtn) {
         lightThemeBtn.addEventListener('click', () => applyTheme('light'));
         darkThemeBtn.addEventListener('click', () => applyTheme('dark'));
-        
-        // Terapkan tema yang tersimpan di browser saat halaman dimuat
-        applyTheme(localStorage.getItem('finmate_theme') || 'light');
     }
 });
