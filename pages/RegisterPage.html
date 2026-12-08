@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Akun - FinMate</title>
+    <link rel="stylesheet" href="../assets/css/Style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Jaldi:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Background Header Biru Tua -->
+    <div class="top-banner"></div>
+
+    <main class="page-wrapper">
+        <!-- Logo & Judul -->
+        <header class="brand-header">
+            <img src="../assets/img/Untitled_Design__6_-removebg-preview.png" alt="FinMate Logo" class="brand-logo">
+            <h1 class="brand-title">FinMate</h1>
+        </header>
+
+        <!-- Card Registrasi Utama -->
+        <section class="login-card">
+            <!-- Kolom Kiri: Daftar via Google -->
+            <div class="auth-providers">
+                <h2 class="providers-heading">Create your FinMate account</h2>
+
+                <a href="../auth/google_login.php" class="provider-btn" style="text-decoration: none;">
+                    <img src="../assets/img/Google-Logo.jpg" alt="Google" class="provider-icon">
+                    <span>Sign up with Google</span>
+                </a>
+
+                <a href="LoginPage.html" class="provider-btn" style="text-decoration: none; justify-content: center;">
+                    <span>Already have an account? Login</span>
+                </a>
+            </div>
+
+            <!-- Garis Pemisah -->
+            <div class="divider" aria-hidden="true"></div>
+
+            <!-- Kolom Kanan: Form Registrasi -->
+            <form id="registerForm" class="login-form" action="../auth/proses_register.php" method="POST">
+                <div id="registerAlert" class="alert" style="display: none; color: #8b0000; background: rgba(255, 255, 255, 0.85); padding: 10px 14px; border-radius: 12px; margin-bottom: 14px; font-size: 0.95rem;"></div>
+
+                <div class="input-group">
+                    <input type="text" name="nama" id="namaInput" class="form-input" placeholder="Nama Lengkap" maxlength="100" required>
+                </div>
+
+                <div class="input-group">
+                    <input type="text" name="username" id="usernameInput" class="form-input" placeholder="Username (huruf, angka, _ . -)" minlength="3" maxlength="50" pattern="[a-zA-Z0-9._-]{3,50}" required>
+                </div>
+
+                <div class="input-group">
+                    <input type="email" name="email" id="emailInput" class="form-input" placeholder="Email" maxlength="100" required>
+                </div>
+
+                <div class="input-group">
+                    <input type="password" name="password" id="passwordInput" class="form-input" placeholder="Password (minimal 6 karakter)" minlength="6" required>
+                </div>
+
+                <div class="input-group">
+                    <input type="password" name="confirm_password" id="confirmPasswordInput" class="form-input" placeholder="Konfirmasi Password" minlength="6" required>
+                </div>
+
+                <button type="submit" id="submitBtn" class="submit-btn">Daftar</button>
+
+                <p class="auth-switch">
+                    Sudah punya akun? <a href="LoginPage.html">Login di sini</a>
+                </p>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        const registerForm = document.getElementById('registerForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const alertBox = document.getElementById('registerAlert');
+        const passwordInput = document.getElementById('passwordInput');
+        const confirmPasswordInput = document.getElementById('confirmPasswordInput');
+
+        function showError(message) {
+            alertBox.style.color = '#8b0000';
+            alertBox.textContent = message;
+            alertBox.style.display = 'block';
+        }
+
+        function hideAlert() {
+            alertBox.textContent = '';
+            alertBox.style.display = 'none';
+        }
+
+        registerForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            hideAlert();
+
+            if (passwordInput.value !== confirmPasswordInput.value) {
+                showError('Konfirmasi password tidak cocok.');
+                confirmPasswordInput.focus();
+                return;
+            }
+
+            const formData = new FormData(registerForm);
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Mendaftarkan...';
+
+            try {
+                const response = await fetch(registerForm.action, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.redirect) {
+                    alertBox.style.color = '#065f46';
+                    alertBox.textContent = data.message || 'Pendaftaran berhasil! Mengalihkan...';
+                    alertBox.style.display = 'block';
+                    window.location.href = data.redirect;
+                } else {
+                    showError(data.message || 'Pendaftaran gagal.');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Daftar';
+                }
+            } catch (error) {
+                showError('Gagal terhubung ke server PHP.');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Daftar';
+            }
+        });
+    </script>
+</body>
+</html>
