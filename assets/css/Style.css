@@ -158,6 +158,42 @@ body {
     text-decoration: underline;
 }
 
+.captcha-group {
+    margin: 0 0 18px;
+    padding: 12px;
+    border-radius: 16px;
+    background: rgba(234, 248, 252, 0.45);
+}
+
+.captcha-question {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    color: #050505;
+    font-size: 1rem;
+}
+
+.captcha-question strong {
+    color: #004E64;
+}
+
+.captcha-refresh {
+    width: 34px;
+    height: 34px;
+    margin-left: auto;
+    border: 1px solid #067695;
+    border-radius: 50%;
+    background: #EAF8FC;
+    color: #004E64;
+    font-size: 1.15rem;
+    cursor: pointer;
+}
+
+.captcha-input {
+    max-width: 220px;
+}
+
 .auth-switch {
     margin-top: 16px;
     text-align: center;

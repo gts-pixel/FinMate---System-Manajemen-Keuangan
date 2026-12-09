@@ -12,20 +12,40 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 requireValidCsrfRequest(true);
 
-$email = trim($_POST['email'] ?? '');
+$identifier = trim($_POST['identifier'] ?? $_POST['email'] ?? '');
 $password = $_POST['password'] ?? '';
+$captchaAnswer = trim((string) ($_POST['captcha_answer'] ?? ''));
 
-if ($email === '' || $password === '') {
-    echo json_encode(['success' => false, 'message' => 'Email dan password wajib diisi.']);
+if ($identifier === '' || $password === '') {
+    echo json_encode(['success' => false, 'message' => 'Email/username dan password wajib diisi.', 'captcha_required' => true]);
     exit;
 }
 
-if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    echo json_encode(['success' => false, 'message' => 'Format email tidak valid.']);
+if (mb_strlen($identifier) > 100) {
+    echo json_encode(['success' => false, 'message' => 'Email atau username terlalu panjang.', 'captcha_required' => true]);
     exit;
 }
 
-$rateLimitKey = loginRateLimitKey($email);
+$captchaExpired = empty($_SESSION['login_captcha_answer'])
+    || empty($_SESSION['login_captcha_expires'])
+    || (int) $_SESSION['login_captcha_expires'] < time();
+$captchaValid = !$captchaExpired
+    && hash_equals((string) $_SESSION['login_captcha_answer'], $captchaAnswer);
+
+if (!$captchaValid) {
+    http_response_code(422);
+    echo json_encode([
+        'success' => false,
+        'message' => 'Jawaban CAPTCHA salah atau sudah kedaluwarsa.',
+        'captcha_required' => true,
+    ]);
+    unset($_SESSION['login_captcha_answer'], $_SESSION['login_captcha_expires']);
+    exit;
+}
+
+unset($_SESSION['login_captcha_answer'], $_SESSION['login_captcha_expires']);
+
+$rateLimitKey = loginRateLimitKey($identifier);
 try {
     cleanupLoginFailures($pdo);
     $retryAfter = loginRateLimitRemaining($pdo, $rateLimitKey);
@@ -36,8 +56,13 @@ try {
         exit;
     }
 
-    $stmt = $pdo->prepare('SELECT id_user AS id, nama AS name, email, password_hash AS password FROM `user` WHERE email = :email LIMIT 1');
-    $stmt->execute(['email' => $email]);
+    $stmt = $pdo->prepare(
+        'SELECT id_user AS id, nama AS name, email, username, password_hash AS password
+         FROM `user`
+         WHERE email = :identifier OR username = :identifier
+         LIMIT 1'
+    );
+    $stmt->execute(['identifier' => $identifier]);
     $user = $stmt->fetch();
 
     if ($user && is_string($user['password']) && password_verify($password, $user['password'])) {
@@ -64,7 +89,7 @@ try {
         exit;
     }
 
-    echo json_encode(['success' => false, 'message' => 'Email atau password salah.']);
+    echo json_encode(['success' => false, 'message' => 'Email/username atau password salah.', 'captcha_required' => true]);
 } catch (Throwable $e) {
     error_log('Login processing failed: ' . $e->getMessage());
     http_response_code(500);

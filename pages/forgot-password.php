@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../includes/csrf.php';
 require_once __DIR__ . '/../includes/helpers.php';
+require_once __DIR__ . '/../includes/password_reset_mailer.php';
 require_once __DIR__ . '/../config/db.php';
 
 function isLocalEnvironment(): bool
@@ -14,7 +15,6 @@ $token = trim((string) ($_GET['token'] ?? $_POST['token'] ?? ''));
 $isResetMode = ($token !== '');
 $errorMessage = '';
 $successMessage = '';
-$devResetLink = '';
 $resetValid = false;
 $resetRow = null;
 
@@ -69,24 +69,52 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'token_hash' => $tokenHash,
                         'expires_at' => $expiresAt,
                     ]);
+                    $resetId = (int) $pdo->lastInsertId();
                     $pdo->commit();
 
-                    if (isLocalEnvironment()) {
+                    $mailConfig = require __DIR__ . '/../config/mail.php';
+                    $baseUrl = rtrim($mailConfig['app_base_url'], '/');
+                    if ($baseUrl === '' && isLocalEnvironment()) {
                         $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-                        $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+                        $host = 'localhost';
                         $scriptPath = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '/pages/forgot-password.php');
-                        $devResetLink = $scheme . '://' . $host . $scriptPath . '?token=' . urlencode($rawToken);
+                        $baseUrl = $scheme . '://' . $host . rtrim(dirname($scriptPath), '/');
+                    }
+                    if ($baseUrl === '') {
+                        throw new RuntimeException('APP_BASE_URL must be configured for password reset emails.');
+                    }
+
+                    $resetUrl = $baseUrl . '/pages/forgot-password.php?token=' . urlencode($rawToken);
+                    try {
+                        sendPasswordResetEmail((string) $user['email'], $resetUrl);
+                    } catch (Throwable $e) {
+                        error_log('Password reset email delivery failed: ' . $e->getMessage());
+                        $invalidateToken = $pdo->prepare(
+                            'UPDATE password_reset SET used_at = NOW() WHERE id_reset = :id_reset'
+                        );
+                        $invalidateToken->execute(['id_reset' => $resetId]);
                     }
                 } catch (Throwable $e) {
                     if ($pdo->inTransaction()) {
                         $pdo->rollBack();
+                    }
+                    error_log('Password reset request failed: ' . $e->getMessage());
+                    if (!empty($resetId)) {
+                        try {
+                            $invalidateToken = $pdo->prepare(
+                                'UPDATE password_reset SET used_at = NOW() WHERE id_reset = :id_reset'
+                            );
+                            $invalidateToken->execute(['id_reset' => $resetId]);
+                        } catch (Throwable $invalidateError) {
+                            error_log('Failed to invalidate undelivered password reset token: ' . $invalidateError->getMessage());
+                        }
                     }
                     $errorMessage = 'Terjadi kesalahan saat memproses permintaan reset password.';
                 }
             }
 
             if ($errorMessage === '') {
-                $successMessage = 'Jika email terdaftar, tautan reset password telah dibuat (berlaku 1 jam).';
+                $successMessage = 'Jika email terdaftar, tautan reset password akan dikirim ke alamat tersebut. Jika tidak menerima email, periksa konfigurasi email atau coba lagi.';
             }
         }
     } elseif ($action === 'reset_password') {
@@ -173,12 +201,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <?php if ($successMessage !== ''): ?>
                 <div class="alert" style="color: #065f46; background: rgba(255, 255, 255, 0.92); padding: 12px 14px; border-radius: 12px; margin-bottom: 14px; font-size: 0.95rem; word-break: break-word;">
                     <div><?= e($successMessage) ?></div>
-                    <?php if ($devResetLink !== ''): ?>
-                    <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid #cbd5e1; color: #0f172a;">
-                        <strong>Mode Lokal (XAMPP):</strong> Email tidak dikirim. Gunakan tautan berikut untuk reset password:<br>
-                        <a href="<?= e($devResetLink) ?>" style="color: #004E64; font-weight: 700;"><?= e($devResetLink) ?></a>
-                    </div>
-                    <?php endif; ?>
                 </div>
                 <?php endif; ?>
 

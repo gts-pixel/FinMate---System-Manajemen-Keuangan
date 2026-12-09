@@ -1,2 +1,6 @@
-config/
+/config/*
+!/config/env.php
+!/config/google.php
+!/config/mail.php
 .env
+/vendor/

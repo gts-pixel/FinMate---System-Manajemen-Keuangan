@@ -38,16 +38,25 @@
             <!-- Garis Pemisah -->
             <div class="divider" aria-hidden="true"></div>
 
-            <!-- Kolom Kanan: Form Email & Password -->
+            <!-- Kolom Kanan: Form Email/Username & Password -->
             <form id="loginForm" class="login-form" action="../auth/proses_login.php" method="POST">
                 <div id="loginAlert" class="alert" style="display: none; color: #8b0000; background: rgba(255, 255, 255, 0.85); padding: 10px 14px; border-radius: 12px; margin-bottom: 14px; font-size: 0.95rem;"></div>
 
                 <div class="input-group">
-                    <input type="email" name="email" id="emailInput" class="form-input" placeholder="Email" required>
+                    <input type="text" name="identifier" id="identifierInput" class="form-input" placeholder="Email atau Username" maxlength="100" required>
                 </div>
 
                 <div class="input-group">
                     <input type="password" name="password" id="passwordInput" class="form-input" placeholder="Password" required>
+                </div>
+
+                <div class="captcha-group" id="captchaGroup">
+                    <div class="captcha-question">
+                        <span>Verifikasi manusia:</span>
+                        <strong id="captchaQuestion">Memuat CAPTCHA...</strong>
+                        <button type="button" id="captchaRefresh" class="captcha-refresh" aria-label="Muat CAPTCHA baru">&#8635;</button>
+                    </div>
+                    <input type="text" name="captcha_answer" id="captchaAnswer" class="form-input captcha-input" placeholder="Jawaban soal" inputmode="numeric" autocomplete="off" required>
                 </div>
 
                 <div class="form-meta">
@@ -68,6 +77,28 @@
         const submitBtn = document.getElementById('submitBtn');
         const guestBtn = document.getElementById('guestBtn');
         const alertBox = document.getElementById('loginAlert');
+        const captchaQuestion = document.getElementById('captchaQuestion');
+        const captchaAnswer = document.getElementById('captchaAnswer');
+        const captchaRefresh = document.getElementById('captchaRefresh');
+
+        async function loadCaptcha() {
+            captchaQuestion.textContent = 'Memuat CAPTCHA...';
+            captchaAnswer.value = '';
+            try {
+                const response = await fetch('../auth/captcha.php', { credentials: 'same-origin', cache: 'no-store' });
+                const data = await response.json();
+                if (!response.ok || !data.question) {
+                    throw new Error(data.message || 'Gagal memuat CAPTCHA.');
+                }
+                captchaQuestion.textContent = data.question;
+            } catch (error) {
+                captchaQuestion.textContent = 'Gagal memuat CAPTCHA';
+                showError(error.message || 'Gagal memuat CAPTCHA.');
+            }
+        }
+
+        captchaRefresh.addEventListener('click', loadCaptcha);
+        loadCaptcha();
 
         async function getCsrfToken() {
             const response = await fetch('../auth/csrf_token.php', { credentials: 'same-origin' });
@@ -159,6 +190,12 @@
                     window.location.href = data.redirect;
                 } else {
                     showError(data.message || 'Login gagal.');
+                    if (typeof data.captcha_required !== 'undefined') {
+                        await loadCaptcha();
+                        captchaAnswer.focus();
+                    } else {
+                        await loadCaptcha();
+                    }
                     submitBtn.disabled = false;
                     submitBtn.textContent = 'Login';
                 }
